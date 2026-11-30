@@ -84,7 +84,7 @@ void DashTransmitter::sendBms(const App::Logic::VcuInputs& inputs)
 
     const App::Logic::BmsData& bms = inputs.bms;
 
-    printf("$BMS,%u,%.2f,%.2f", bms.isOk ? 1 : 0, bms.packVoltageV, bms.packCurrentA);
+    printf("$BMS,%u,%.2f,%.2f,%u,%u", bms.isOk ? 1 : 0, bms.packVoltageV, bms.packCurrentA, bms.protectionFlags,bms.fetStatus);
 
     // Temperature
     for (uint8_t i = 0; i < Shared::BMS_TEMP_COUNT; i++) {
@@ -95,6 +95,11 @@ void DashTransmitter::sendBms(const App::Logic::VcuInputs& inputs)
     // Cell voltages in mV
     for (uint8_t i = 0; i < App::Logic::BmsData::MAX_CELLS; i++) {
         printf(",%u", bms.cellMv[i]);
+    }
+
+    // Protection flags
+    for (uint8_t i = 0; i < Shared::BMS_PROTECTION_FLAG_COUNT; i++) {
+        printf(",%u", bms.protectionCount[i]);
     }
 
     printf("\n");

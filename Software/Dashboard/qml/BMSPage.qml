@@ -82,6 +82,40 @@ Rectangle {
         return isNaN(v) ? "--" : Number(v).toFixed(3)
     }
 
+    // BMS protection bits (bit 0 first), same order as the JBD protection word
+    readonly property var protectionNames: ["Cell OV", "Cell UV", "Pack OV", "Pack UV", "Chg OT", "Chg UT", "Dsg OT", "Dsg UT", "Chg OC", "Dsg OC", "Short", "AFE error", "SW lock", "Chg timeout", "Dsg timeout", "FET OT"]
+    readonly property int protFlags: Number(
+                                         UsbDashReceiver.dashData.bmsProtectionFlags)
+    readonly property int fetStatus: Number(
+                                         UsbDashReceiver.dashData.bmsFetStatus)
+    readonly property var protCounts: UsbDashReceiver.dashData.bmsProtectionCounts
+
+    // Only flags that are active now or have triggered, active first, then by count
+    readonly property var protRows: {
+        let rows = []
+        for (let bit = 0; bit < 16; bit++) {
+            let active = UsbDashReceiver.dashData.isBmsOk
+                && ((protFlags >> bit) & 1) === 1
+            let count = protCount(bit)
+            if (active || count > 0)
+                rows.push({ "bit": bit, "active": active, "count": count })
+        }
+        rows.sort(function (x, y) {
+            if (x.active !== y.active)
+                return x.active ? -1 : 1
+            return y.count - x.count
+        })
+        return rows
+    }
+
+    function protCount(bit) {
+        let c = protCounts
+        if (c === undefined || bit >= c.length)
+            return 0
+        let n = Number(c[bit])
+        return isNaN(n) ? 0 : n
+    }
+
 
     // Content
     RowLayout {
@@ -114,6 +148,96 @@ Rectangle {
                                                                   UsbDashReceiver.dashData.bmsCurrent).toFixed(
                                                                   1) : "--"
                 unitText: "A"
+            }
+
+            // MOSFET state
+            Row {
+                spacing: 12
+                Repeater {
+                    model: ["CHG", "DSG"]
+                    Row {
+                        spacing: 4
+                        Rectangle {
+                            width: 10
+                            height: 10
+                            radius: 5
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: !UsbDashReceiver.dashData.isBmsOk ? AppTheme.colorNeut30 : ((debugRoot.fetStatus >> index) & 1) ? AppTheme.colorPrm : AppTheme.colorAlert
+                        }
+                        Text {
+                            text: modelData
+                            color: AppTheme.colorNeut70
+                            font.pixelSize: AppTheme.sizeExtraSmall
+                            font.family: AppTheme.fontMono
+                        }
+                    }
+                }
+            }
+
+            // Protection flags: active first, then by count
+            Flickable {
+                id: protFlick
+                width: parent.width
+                height: parent.height - y
+                clip: true
+                contentWidth: width
+                contentHeight: protColumn.height
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScrollBar {
+                    policy: ScrollBar.AsNeeded
+                }
+
+                Column {
+                    id: protColumn
+                    width: protFlick.width - 12
+                    spacing: 2
+
+                    Text {
+                        text: "Protection"
+                        color: AppTheme.colorNeut100
+                        font.pixelSize: AppTheme.sizeSmall
+                        font.bold: true
+                    }
+
+                    Text {
+                        visible: debugRoot.protRows.length === 0
+                        text: "None"
+                        color: AppTheme.colorNeut60
+                        font.pixelSize: AppTheme.sizeExtraSmall
+                    }
+
+                    Repeater {
+                        model: debugRoot.protRows
+
+                        RowLayout {
+                            required property var modelData
+
+                            width: protColumn.width
+                            height: 18
+                            spacing: 6
+
+                            Rectangle {
+                                Layout.preferredWidth: 8
+                                Layout.preferredHeight: 8
+                                radius: 4
+                                color: modelData.active ? AppTheme.colorAlert : AppTheme.colorNeut30
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: debugRoot.protectionNames[modelData.bit]
+                                color: modelData.active ? AppTheme.colorAlert : AppTheme.colorNeut70
+                                font.pixelSize: AppTheme.sizeExtraSmall
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                text: modelData.count
+                                color: modelData.count > 0 ? AppTheme.colorWarn : AppTheme.colorNeut60
+                                font.pixelSize: AppTheme.sizeExtraSmall
+                                font.family: AppTheme.fontMono
+                            }
+                        }
+                    }
+                }
             }
         }
 

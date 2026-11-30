@@ -198,6 +198,8 @@ void UsbDashReceiver::parseBMSPacket(const QStringList &parts)
     m_pendingData.isBmsOk = (parts[BmsOk] == "1");
     m_pendingData.bmsVoltage = parts[BmsVoltage].toFloat();
     m_pendingData.bmsCurrent = parts[BmsCurrent].toFloat();
+    m_pendingData.bmsProtectionFlags = parts[BmsProtectionFlags].toInt();
+    m_pendingData.bmsFetStatus = parts[BmsFetStatus].toInt();
 
     // Temperatures
     QVariantList temps;
@@ -215,6 +217,14 @@ void UsbDashReceiver::parseBMSPacket(const QStringList &parts)
         cells.append(parts[BmsFirstCell + i].toInt() / 1000.0);
     }
     m_pendingData.cellVoltages = cells;
+
+    // Protection flags
+    QVariantList protectionCounts;
+    for (int i = 0; i < Shared::BMS_PROTECTION_FLAG_COUNT; ++i)
+    {
+        protectionCounts.append(parts[BmsFirstProtectionFlag + i].toInt());
+    }
+    m_pendingData.bmsProtectionCounts = protectionCounts;
 
     m_newDataFlag = true;
 }

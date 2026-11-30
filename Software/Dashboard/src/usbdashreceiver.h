@@ -55,8 +55,11 @@ struct DashData
     Q_PROPERTY(float isBmsOk MEMBER isBmsOk)
     Q_PROPERTY(float bmsVoltage MEMBER bmsVoltage)
     Q_PROPERTY(float bmsCurrent MEMBER bmsCurrent)
+    Q_PROPERTY(int bmsProtectionFlags MEMBER bmsProtectionFlags)
+    Q_PROPERTY(int bmsFetStatus MEMBER bmsFetStatus)
     Q_PROPERTY(QVariantList cellVoltages MEMBER cellVoltages)
     Q_PROPERTY(QVariantList packTemperatures MEMBER packTemperatures)
+    Q_PROPERTY(QVariantList bmsProtectionCounts MEMBER bmsProtectionCounts)
 
 public:
     int tickMs = 0;
@@ -91,8 +94,11 @@ public:
     bool isBmsOk = false;
     float bmsVoltage = 0.0f;
     float bmsCurrent = 0.0f;
+    int bmsProtectionFlags = 0;
+    int bmsFetStatus = 0;
     QVariantList cellVoltages;
     QVariantList packTemperatures;
+    QVariantList bmsProtectionCounts;
 };
 Q_DECLARE_METATYPE(DashData)
 
@@ -158,15 +164,18 @@ private:
         VcuFieldCount
     };
 
-    // $BMS,packV,packA,tempC,cell1,cell2,...
+    // $BMS,packV,packA,fetStatus,tempC1,...,cellV1,...
     enum BmsField
     {
         BmsOk = 1,
         BmsVoltage = 2,
         BmsCurrent = 3,
-        BmsFirstTemp = 4,
+        BmsProtectionFlags = 4,
+        BmsFetStatus = 5,
+        BmsFirstTemp = 6,
         BmsFirstCell = BmsFirstTemp + Shared::BMS_TEMP_COUNT,
-        BmsFieldCount = BmsFirstCell + Shared::BMS_CELL_COUNT
+        BmsFirstProtectionFlag = BmsFirstCell + Shared::BMS_CELL_COUNT,
+        BmsFieldCount = BmsFirstCell + Shared::BMS_PROTECTION_FLAG_COUNT,
     };
 
     enum InputBit

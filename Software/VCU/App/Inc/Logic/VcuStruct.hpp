@@ -1,7 +1,8 @@
 #pragma once
 #include "FaultCode.h"
-
+#include "Calibration.hpp"
 #include <stdint.h>
+#include "VcuComms.h"
 
 namespace App::Logic {
 
@@ -32,7 +33,7 @@ struct VcuStatus
 
 struct VescData
 {
-    int32_t rpm;
+    int32_t rpm = 0;
     float motorCurrent = 0;
     float inputCurrent = 0;
     float inputVoltage = 0;
@@ -64,6 +65,9 @@ struct BmsData
     uint8_t cellCount = 0;
     float cellMinV = 0;
     float cellMaxV = 0;
+
+    uint8_t fetStatus = 0;
+    uint16_t protectionCount[Shared::BMS_PROTECTION_FLAG_COUNT]{};
 
     uint16_t protectionFlags = 0;
     uint16_t cycles = 0;

@@ -163,6 +163,7 @@ bool BmsDriver::parseBasic(const uint8_t* f)
     const uint16_t cycles = be16(&d[8]);
     const uint16_t protection = be16(&d[16]);
     const uint8_t soc = d[19];
+    const uint8_t fetStatus = d[20];
     const uint8_t cells = d[21];
     const uint8_t ntcs = d[22];
 
@@ -184,12 +185,25 @@ bool BmsDriver::parseBasic(const uint8_t* f)
             return false;
     }
 
+    const uint16_t previous = m_data.protectionFlags;
+
+    // Protection flags check and add on rising edge
+    for (uint8_t bit = 0; bit < Shared::BMS_PROTECTION_FLAG_COUNT; bit++) {
+        const bool wasOn = (previous >> bit) & 1u;
+        const bool isOn  = (protection >> bit) & 1u;
+
+        if (isOn && !wasOn) {
+            m_data.protectionCount[bit]++;
+        }
+    }
+
     // Only publish once everything checked out
     m_data.packVoltageV = voltage;
     m_data.packCurrentA = current;
     m_data.socPercent = soc;
     m_data.cycles = cycles;
     m_data.protectionFlags = protection;
+    m_data.fetStatus = fetStatus;
     m_data.cellCount = cells;
     m_data.tempCount = usable;
     for (uint8_t i = 0; i < usable; i++) {
