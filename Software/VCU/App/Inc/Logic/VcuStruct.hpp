@@ -62,6 +62,8 @@ struct BmsData
     uint8_t tempCount = 0;
 
     uint16_t cellMv[MAX_CELLS]{};
+    uint16_t cellLowestMv[MAX_CELLS]{};
+    uint16_t cellHighestMv[MAX_CELLS]{};
     uint8_t cellCount = 0;
     float cellMinV = 0;
     float cellMaxV = 0;

@@ -4,7 +4,12 @@
 
 namespace App::Drivers {
 
-BmsDriver::BmsDriver(UART_HandleTypeDef& huart) : m_huart(huart) {}
+BmsDriver::BmsDriver(UART_HandleTypeDef& huart) : m_huart(huart) {
+    for (uint8_t i = 0; i < Shared::BMS_CELL_COUNT; i++) {
+        m_data.cellLowestMv[i] = 0xFFFF;
+        m_data.cellHighestMv[i] = 0;
+    }
+}
 
 void BmsDriver::init()
 {
@@ -214,36 +219,46 @@ bool BmsDriver::parseBasic(const uint8_t* f)
 }
 
 // Cell voltages, one 16 bit value per cell
-bool BmsDriver::parseCells(const uint8_t* f)
+bool BmsDriver::parseCells(const uint8_t* frame)
 {
-    const uint8_t* d = &f[HEADER_LEN];
-    uint8_t n = f[3] / 2;
+    const uint8_t* payload = &frame[HEADER_LEN];
+    uint8_t cellCount = frame[3] / 2;
 
-    if (n == 0)
+    if (cellCount == 0)
         return false;
-    if (n > App::Logic::BmsData::MAX_CELLS)
-        n = App::Logic::BmsData::MAX_CELLS;
+    if (cellCount > App::Logic::BmsData::MAX_CELLS)
+        cellCount = App::Logic::BmsData::MAX_CELLS;
 
-    uint16_t mv[App::Logic::BmsData::MAX_CELLS]{};
-    uint16_t lo = 0xFFFF;
-    uint16_t hi = 0;
+    uint16_t cellMv[App::Logic::BmsData::MAX_CELLS]{};
+    uint16_t lowestMv = 0xFFFF;
+    uint16_t highestMv = 0;
 
-    for (uint8_t i = 0; i < n; i++) {
-        mv[i] = be16(&d[i * 2]); // 1 mV per count
-        if (mv[i] > MAX_CELL_MV)
+    for (uint8_t cell = 0; cell < cellCount; cell++) {
+        cellMv[cell] = be16(&payload[cell * 2]);
+        if (cellMv[cell] > MAX_CELL_MV)
             return false;
-        if (mv[i] < lo)
-            lo = mv[i];
-        if (mv[i] > hi)
-            hi = mv[i];
+        if (cellMv[cell] < lowestMv)
+            lowestMv = cellMv[cell];
+        if (cellMv[cell] > highestMv)
+            highestMv = cellMv[cell];
     }
 
-    // Conversion to volts for the min and max
-    m_data.cellMinV = lo / 1000.0f;
-    m_data.cellMaxV = hi / 1000.0f;
-    m_data.cellCount = n;
-    for (uint8_t i = 0; i < n; i++) {
-        m_data.cellMv[i] = mv[i];
+    // Lowest and highest cell right now
+    m_data.cellMinV = lowestMv / 1000.0f;
+    m_data.cellMaxV = highestMv / 1000.0f;
+    m_data.cellCount = cellCount;
+
+    for (uint8_t cell = 0; cell < cellCount; cell++) {
+        m_data.cellMv[cell] = cellMv[cell];
+
+        // Check for bad reading
+        if (cellMv[cell] == 0)
+            continue;
+
+        if (cellMv[cell] > m_data.cellHighestMv[cell])
+            m_data.cellHighestMv[cell] = cellMv[cell];
+        if (cellMv[cell] < m_data.cellLowestMv[cell])
+            m_data.cellLowestMv[cell] = cellMv[cell];
     }
 
     return true;

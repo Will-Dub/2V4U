@@ -58,6 +58,8 @@ struct DashData
     Q_PROPERTY(int bmsProtectionFlags MEMBER bmsProtectionFlags)
     Q_PROPERTY(int bmsFetStatus MEMBER bmsFetStatus)
     Q_PROPERTY(QVariantList cellVoltages MEMBER cellVoltages)
+    Q_PROPERTY(QVariantList cellLowestVoltages MEMBER cellLowestVoltages)
+    Q_PROPERTY(QVariantList cellHighestVoltages MEMBER cellHighestVoltages)
     Q_PROPERTY(QVariantList packTemperatures MEMBER packTemperatures)
     Q_PROPERTY(QVariantList bmsProtectionCounts MEMBER bmsProtectionCounts)
 
@@ -97,6 +99,8 @@ public:
     int bmsProtectionFlags = 0;
     int bmsFetStatus = 0;
     QVariantList cellVoltages;
+    QVariantList cellLowestVoltages;
+    QVariantList cellHighestVoltages;
     QVariantList packTemperatures;
     QVariantList bmsProtectionCounts;
 };
@@ -174,8 +178,10 @@ private:
         BmsFetStatus = 5,
         BmsFirstTemp = 6,
         BmsFirstCell = BmsFirstTemp + Shared::BMS_TEMP_COUNT,
-        BmsFirstProtectionFlag = BmsFirstCell + Shared::BMS_CELL_COUNT,
-        BmsFieldCount = BmsFirstCell + Shared::BMS_PROTECTION_FLAG_COUNT,
+        BmsFirstCellLow = BmsFirstCell + Shared::BMS_CELL_COUNT,
+        BmsFirstCellHigh = BmsFirstCellLow + Shared::BMS_CELL_COUNT,
+        BmsFirstProtectionFlag = BmsFirstCellHigh + Shared::BMS_CELL_COUNT,
+        BmsFieldCount = BmsFirstProtectionFlag + Shared::BMS_PROTECTION_FLAG_COUNT,
     };
 
     enum InputBit

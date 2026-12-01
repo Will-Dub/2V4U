@@ -8,6 +8,10 @@ Item {
     property color barColor: AppTheme.colorNeut30
     property real ratio: 0
 
+    property real lowRatio: NaN
+    property real highRatio: NaN
+    readonly property bool hasRecord: !isNaN(lowRatio) && !isNaN(highRatio)
+
     Rectangle {
         id: track
         anchors.top: parent.top
@@ -49,6 +53,37 @@ Item {
             height: 1
             color: AppTheme.colorNeut100
             opacity: 0.6
+        }
+
+        // Range
+        Rectangle {
+            visible: hasRecord
+            anchors.left: parent.left
+            anchors.right: parent.right
+            y: track.height * (1 - highRatio)
+            height: Math.max(track.height * (highRatio - lowRatio), 0)
+            color: AppTheme.colorNeut100
+            opacity: 0.18
+        }
+
+        // Highest
+        Rectangle {
+            visible: hasRecord
+            anchors.left: parent.left
+            anchors.right: parent.right
+            y: track.height * (1 - highRatio) - height / 2
+            height: 2
+            color: AppTheme.colorNeut100
+        }
+
+        // Lowest
+        Rectangle {
+            visible: hasRecord
+            anchors.left: parent.left
+            anchors.right: parent.right
+            y: track.height * (1 - lowRatio) - height / 2
+            height: 2
+            color: AppTheme.colorNeut100
         }
     }
 

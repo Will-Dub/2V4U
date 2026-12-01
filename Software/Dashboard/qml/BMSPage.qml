@@ -20,6 +20,12 @@ Rectangle {
         let c = UsbDashReceiver.dashData.cellVoltages
         return (c !== undefined && c.length > 0) ? c : []
     }
+    
+    readonly property var cellLowestVoltages: recordList(
+                                                  UsbDashReceiver.dashData.cellLowestVoltages)
+    readonly property var cellHighestVoltages: recordList(
+                                                   UsbDashReceiver.dashData.cellHighestVoltages)
+
     // Min, max, average and delta of the cells
     readonly property real cellMin: cellVoltages.length > 0 ? Math.min.apply(
                                                                   null,
@@ -76,6 +82,25 @@ Rectangle {
         if (isNaN(v) || isNaN(cellMean))
             return 0
         return Math.min(Math.max(0.5 + (v - cellMean) / (2 * barSpanV), 0), 1)
+    }
+
+    // Converts a record list, 65535 mV or 0 becomes NaN
+    function recordList(list) {
+        if (list === undefined || list.length === 0)
+            return []
+        let out = []
+        for (let i = 0; i < list.length; i++) {
+            let v = Number(list[i])
+            out.push((v > 0 && v < 10) ? v : NaN)
+        }
+        return out
+    }
+
+    // Like cellRatio, but NaN stays NaN so the marker is hidden
+    function recordRatio(v) {
+        if (isNaN(v) || isNaN(cellMean))
+            return NaN
+        return cellRatio(v)
     }
 
     function volts(v) {
@@ -290,12 +315,16 @@ Rectangle {
 
                             CellBar {
                                 readonly property real cellVoltage: index < debugRoot.cellVoltages.length ? debugRoot.cellVoltages[index] : NaN
+                                readonly property real cellLowestVoltage: index < debugRoot.cellLowestVoltages.length ? debugRoot.cellLowestVoltages[index] : NaN
+                                readonly property real cellHighestVoltage: index < debugRoot.cellHighestVoltages.length ? debugRoot.cellHighestVoltages[index] : NaN
 
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 cellIndex: index
                                 barColor: debugRoot.cellBarColor(cellVoltage)
                                 ratio: debugRoot.cellRatio(cellVoltage)
+                                lowRatio: debugRoot.recordRatio(cellLowestVoltage)
+                                highRatio: debugRoot.recordRatio(cellHighestVoltage)
                             }
                         }
                     }

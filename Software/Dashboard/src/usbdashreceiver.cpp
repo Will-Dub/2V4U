@@ -218,6 +218,20 @@ void UsbDashReceiver::parseBMSPacket(const QStringList &parts)
     }
     m_pendingData.cellVoltages = cells;
 
+    QVariantList cellsLowest;
+    for (int i = 0; i < Shared::BMS_CELL_COUNT; ++i)
+    {
+        cellsLowest.append(parts[BmsFirstCellLow + i].toInt() / 1000.0);
+    }
+    m_pendingData.cellLowestVoltages = cellsLowest;
+
+    QVariantList cellsHighest;
+    for (int i = 0; i < Shared::BMS_CELL_COUNT; ++i)
+    {
+        cellsHighest.append(parts[BmsFirstCellHigh + i].toInt() / 1000.0);
+    }
+    m_pendingData.cellHighestVoltages = cellsHighest;
+
     // Protection flags
     QVariantList protectionCounts;
     for (int i = 0; i < Shared::BMS_PROTECTION_FLAG_COUNT; ++i)

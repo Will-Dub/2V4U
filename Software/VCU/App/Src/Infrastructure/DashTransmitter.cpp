@@ -97,6 +97,16 @@ void DashTransmitter::sendBms(const App::Logic::VcuInputs& inputs)
         printf(",%u", bms.cellMv[i]);
     }
 
+    // Lowest cell voltages in mV
+    for (uint8_t i = 0; i < App::Logic::BmsData::MAX_CELLS; i++) {
+        printf(",%u", bms.cellLowestMv[i]);
+    }
+
+    // Highest cell voltages in mV
+    for (uint8_t i = 0; i < App::Logic::BmsData::MAX_CELLS; i++) {
+        printf(",%u", bms.cellHighestMv[i]);
+    }
+
     // Protection flags
     for (uint8_t i = 0; i < Shared::BMS_PROTECTION_FLAG_COUNT; i++) {
         printf(",%u", bms.protectionCount[i]);
