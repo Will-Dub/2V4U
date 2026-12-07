@@ -16,13 +16,13 @@ VcuStateId VcuStatePrecharge::update(const VcuInputs& inputs, VcuOutputs& output
     outputs.power.prechargeRelay = true;
     outputs.power.contactor = false;
 
-    if (inputs.vesc.inputVoltage > ( inputs.bms.packVoltageV * Calibration::PRECHARGE_DONE_RATIO)) {
+    if (inputs.vesc.inputVoltage > (inputs.bms.packVoltageV * Calibration::PRECHARGE_DONE_RATIO)) {
         return VcuStateId::DRIVE;
     }
 
     uint32_t currentTimeMs = inputs.tickMs;
     if (currentTimeMs - m_prechargeStartTimeMs >= Calibration::PRECHARGE_TIMEOUT_MS) {
-        m_context->requestFault(Shared::FaultCode::PRECHARGE_TIMEOUT);
+        m_context->requestFault(Shared::FAULT_CODE_PRECHARGE_TIMEOUT);
         return VcuStateId::SHUTDOWN;
     }
 

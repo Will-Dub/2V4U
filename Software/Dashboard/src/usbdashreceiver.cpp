@@ -268,31 +268,31 @@ QString UsbDashReceiver::faultCodeToString(Shared::FaultCode faultCode)
 {
     switch (faultCode)
     {
-    case Shared::FaultCode::ESTOP:
+    case Shared::FAULT_CODE_ESTOP:
         return "E-STOP";
-    case Shared::FaultCode::THROTTLE_INVALID:
+    case Shared::FAULT_CODE_THROTTLE_INVALID:
         return "THROTTLE";
-    case Shared::FaultCode::PRECHARGE_TIMEOUT:
+    case Shared::FAULT_CODE_PRECHARGE_TIMEOUT:
         return "PRECHARGE";
-    case Shared::FaultCode::VESC_LOST:
+    case Shared::FAULT_CODE_VESC_LOST:
         return "VESC LOST";
-    case Shared::FaultCode::VESC_LOW_VOLTAGE:
+    case Shared::FAULT_CODE_VESC_LOW_VOLTAGE:
         return "VESC LOW VOLT";
-    case Shared::FaultCode::VESC_HIGH_CURRENT:
+    case Shared::FAULT_CODE_VESC_HIGH_CURRENT:
         return "VESC HIGH AMP";
-    case Shared::FaultCode::VESC_HIGH_TEMPERATURE:
+    case Shared::FAULT_CODE_VESC_HIGH_TEMPERATURE:
         return "VESC HIGH TEMP";
-    case Shared::FaultCode::BMS_LOST:
+    case Shared::FAULT_CODE_BMS_LOST:
         return "BMS LOST";
-    case Shared::FaultCode::BMS_HIGH_CELL_DELTA:
+    case Shared::FAULT_CODE_BMS_HIGH_CELL_DELTA:
         return "BMS HIGH DELTA";
-    case Shared::FaultCode::BMS_HIGH_CURRENT:
+    case Shared::FAULT_CODE_BMS_HIGH_CURRENT:
         return "BMS HIGH AMP";
-    case Shared::FaultCode::BMS_PROTECTION:
+    case Shared::FAULT_CODE_BMS_PROTECTION:
         return "BMS PROTECTION";
-    case Shared::FaultCode::BMS_LOW_VOLTAGE:
+    case Shared::FAULT_CODE_BMS_LOW_VOLTAGE:
         return "BMS LOW VOLT";
-    case Shared::FaultCode::BMS_HIGH_TEMPERATURE:
+    case Shared::FAULT_CODE_BMS_HIGH_TEMPERATURE:
         return "BMS HIGH TEMP";
     default:
         return "";

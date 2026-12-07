@@ -4,6 +4,7 @@
 #include "Buzzer.hpp"
 #include "DashTransmitter.hpp"
 #include "DebounceButton.hpp"
+#include "FaultManager.hpp"
 #include "ImuDriver.hpp"
 #include "StmLogger.hpp"
 #include "ThrottleHallSensor.hpp"
@@ -22,7 +23,8 @@ extern UART_HandleTypeDef huart4;
 
 static App::Infrastructure::DashTransmitter dashTransmitter;
 static App::Infrastructure::StmLogger stmLogger;
-static App::Logic::VcuController vcuController(stmLogger);
+static App::Logic::FaultManager faultManager(stmLogger);
+static App::Logic::VcuController vcuController(stmLogger, faultManager);
 static App::Drivers::Buzzer buzzer(BUZZER_GPIO_Port, BUZZER_Pin);
 static App::Drivers::ThrottleHallSensor throttleSensor;
 static App::Drivers::BmsDriver bmsDriver(huart4);
@@ -146,7 +148,7 @@ static void applyOutputs(App::Logic::VcuOutputs& outputs, uint32_t currentTickMs
         vescDriver.sendAmpCommand(0.0f);
     }
 
-    // buzzer.set(outputs.buzzer.mode, outputs.buzzer.beepMs, outputs.buzzer.pauseMs);
+    buzzer.set(outputs.buzzer.mode, outputs.buzzer.beepMs, outputs.buzzer.pauseMs);
 }
 
 extern "C" void App_Init(volatile uint16_t* throttleDmaPtr)

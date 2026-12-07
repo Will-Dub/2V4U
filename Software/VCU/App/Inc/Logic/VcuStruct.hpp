@@ -1,8 +1,9 @@
 #pragma once
-#include "FaultCode.h"
 #include "Calibration.hpp"
-#include <stdint.h>
+#include "FaultCode.h"
 #include "VcuComms.h"
+
+#include <stdint.h>
 
 namespace App::Logic {
 
@@ -28,7 +29,7 @@ enum class VcuStateId
 struct VcuStatus
 {
     VcuStateId stateId = VcuStateId::INIT;
-    Shared::FaultCode faultCode = Shared::FaultCode::NONE;
+    Shared::FaultCode faultCode = Shared::FAULT_CODE_NONE;
 };
 
 struct VescData

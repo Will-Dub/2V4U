@@ -3,22 +3,22 @@
 
 namespace Shared
 {
-    enum class FaultCode : uint8_t
+    enum FaultCode : uint8_t
     {
-        NONE = 0,
-        ESTOP,
-        THROTTLE_INVALID,
-        PRECHARGE_TIMEOUT,
-        VESC_LOST,
-        VESC_LOW_VOLTAGE,
-        VESC_HIGH_CURRENT,
-        VESC_HIGH_TEMPERATURE,
-        BMS_LOST,
-        BMS_HIGH_CELL_DELTA,
-        BMS_HIGH_CURRENT,
-        BMS_PROTECTION,
-        BMS_LOW_VOLTAGE,
-        BMS_HIGH_TEMPERATURE,
-        INVALID,
+        FAULT_CODE_NONE = 0,
+        FAULT_CODE_ESTOP,
+        FAULT_CODE_THROTTLE_INVALID,
+        FAULT_CODE_PRECHARGE_TIMEOUT,
+        FAULT_CODE_VESC_LOST,
+        FAULT_CODE_VESC_LOW_VOLTAGE,
+        FAULT_CODE_VESC_HIGH_CURRENT,
+        FAULT_CODE_VESC_HIGH_TEMPERATURE,
+        FAULT_CODE_BMS_LOST,
+        FAULT_CODE_BMS_HIGH_CELL_DELTA,
+        FAULT_CODE_BMS_HIGH_CURRENT,
+        FAULT_CODE_BMS_PROTECTION,
+        FAULT_CODE_BMS_LOW_VOLTAGE,
+        FAULT_CODE_BMS_HIGH_TEMPERATURE,
+        FAULT_CODE_LENGTH,
     };
 }

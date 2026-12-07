@@ -6,10 +6,10 @@
 
 using namespace App::Logic;
 
-VcuController::VcuController(ILogger& logger)
-    : m_logger(logger), m_stateStandby(this, logger), m_statePrecharge(this, logger),
-      m_stateDrive(this, logger), m_stateFault(this, logger), m_stateShutdown(this, logger),
-      m_stateInit(this, logger)
+VcuController::VcuController(ILogger& logger, FaultManager& faultManager)
+    : m_faultManager(faultManager), m_logger(logger), m_stateStandby(this, logger),
+      m_statePrecharge(this, logger), m_stateDrive(this, logger), m_stateFault(this, logger),
+      m_stateShutdown(this, logger), m_stateInit(this, logger)
 {
     m_currentState = &m_stateInit;
 }
@@ -26,19 +26,19 @@ VcuStateId App::Logic::VcuController::getCurrentVcuStateId() const
 
 void App::Logic::VcuController::requestFault(Shared::FaultCode code)
 {
-    if (m_faultCode == Shared::FaultCode::NONE) {
-        m_faultCode = code;
-    }
+    // if (m_faultCode == Shared::FAULT_CODE_NONE) {
+    //     m_faultCode = code;
+    // }
 }
 
 VcuStatus App::Logic::VcuController::getStatus() const
 {
-    return {getCurrentVcuStateId(), m_faultCode};
+    // return {getCurrentVcuStateId(), m_faultCode};
 }
 
 Shared::FaultCode App::Logic::VcuController::getFaultCode() const
 {
-    return m_faultCode;
+    // return m_faultCode;
 }
 
 bool App::Logic::VcuController::getIsInReverse() const
@@ -88,42 +88,11 @@ void VcuController::run(const VcuInputs& inputs, VcuOutputs& outputs)
 {
     const bool isInDrive = (m_currentState->getId() == VcuStateId::DRIVE);
     const bool isInFault = m_currentState->getId() == VcuStateId::FAULT;
-    Shared::FaultCode fault = Shared::FaultCode::NONE;
+    Shared::FaultCode fault = Shared::FAULT_CODE_NONE;
 
     // TODO: Go into fault directly for ESTOP
 
-    // Check for fault
-    if (!isInFault) {
-        if (inputs.pilot.isEStopPressed)
-            fault = Shared::FaultCode::ESTOP;
-        else if (!inputs.pilot.isThrottleValid)
-            fault = Shared::FaultCode::THROTTLE_INVALID;
-        else if (!inputs.bms.isOk)
-            fault = Shared::FaultCode::BMS_LOST;
-        else if (inputs.bms.packCurrentA > Calibration::BMS_MAX_CURRENT_A)
-            fault = Shared::FaultCode::BMS_HIGH_CURRENT;
-        else if (inputs.bms.packVoltageV < Calibration::BMS_MIN_VOLTAGE_V)
-            fault = Shared::FaultCode::BMS_LOW_VOLTAGE;
-        else if(inputs.bms.protectionFlags)
-            fault = Shared::FaultCode::BMS_PROTECTION;
-        else if (isBmsTooHot(inputs.bms))
-            fault = Shared::FaultCode::BMS_HIGH_TEMPERATURE;
-        else if ((inputs.bms.cellMaxV - inputs.bms.cellMinV) > Calibration::BMS_MAX_CELL_DELTA_V)
-            fault = Shared::FaultCode::BMS_HIGH_CELL_DELTA;
-    }
-
-    if (isInDrive && fault == Shared::FaultCode::NONE) {
-        if (!inputs.vesc.isOk)
-            fault = Shared::FaultCode::VESC_LOST;
-        else if (inputs.vesc.inputVoltage < Calibration::VESC_MIN_VOLTAGE_V)
-            fault = Shared::FaultCode::VESC_LOW_VOLTAGE;
-        else if (inputs.vesc.inputCurrent > Calibration::VESC_MAX_CURRENT_A)
-            fault = Shared::FaultCode::VESC_HIGH_CURRENT;
-        else if (inputs.vesc.mosfetTemp > Calibration::VESC_MAX_MOSFET_TEMP_C || inputs.vesc.motorTemp > Calibration::VESC_MAX_MOTOR_TEMP_C)
-            fault = Shared::FaultCode::VESC_HIGH_TEMPERATURE;
-    }
-
-    if (fault != Shared::FaultCode::NONE) {
+    if (fault != Shared::FAULT_CODE_NONE) {
         requestFault(fault);
         transitionToState(VcuStateId::SHUTDOWN, inputs);
     }
@@ -146,13 +115,4 @@ void VcuController::run(const VcuInputs& inputs, VcuOutputs& outputs)
 
     VcuStateId nextStateId = m_currentState->update(inputs, outputs);
     transitionToState(nextStateId, inputs);
-}
-
-bool VcuController::isBmsTooHot(const App::Logic::BmsData& bms)
-{
-    for (uint8_t i = 0; i < bms.tempCount; i++) {
-        if (bms.tempC[i] > Calibration::BMS_MAX_TEMP_C)
-            return true;
-    }
-    return false;
 }
