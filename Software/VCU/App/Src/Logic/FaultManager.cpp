@@ -5,14 +5,16 @@
 #include <cstdlib>
 
 namespace App::Logic {
-void FaultManager::update(const VcuInputs& inputs, const VcuOutputs& outputs, VcuStateId stateId)
+void FaultManager::update(const VcuInputs& inputs, VcuStateId stateId, uint32_t timeInStateMs)
 {
     bool isInDrive = stateId == VcuStateId::DRIVE;
     bool isInPrecharge = stateId == VcuStateId::PRECHARGE;
 
     evaluate(Shared::FAULT_CODE_ESTOP, inputs.pilot.isEStopPressed, inputs.tickMs);
     evaluate(Shared::FAULT_CODE_THROTTLE_INVALID, !inputs.pilot.isThrottleValid, inputs.tickMs);
-    evaluate(Shared::FAULT_CODE_PRECHARGE_TIMEOUT, inputs.pilot.isThrottleValid, inputs.tickMs);
+    evaluate(Shared::FAULT_CODE_PRECHARGE_TIMEOUT,
+         isInPrecharge && timeInStateMs >= Calibration::PRECHARGE_TIMEOUT_MS,
+         inputs.tickMs);
     evaluate(Shared::FAULT_CODE_VESC_LOST, isInDrive && !inputs.vesc.isOk, inputs.tickMs);
     evaluate(Shared::FAULT_CODE_VESC_LOW_VOLTAGE,
              isInDrive && inputs.vesc.inputVoltage < Calibration::VESC_MIN_VOLTAGE_V,
@@ -39,11 +41,21 @@ void FaultManager::update(const VcuInputs& inputs, const VcuOutputs& outputs, Vc
              inputs.tickMs);
     evaluate(Shared::FAULT_CODE_BMS_HIGH_TEMPERATURE, inputs.bms.isOk && isBmsTooHot(inputs.bms),
              inputs.tickMs);
+
+    if (m_lastFault == Shared::FAULT_CODE_NONE) {
+        for (uint8_t i = 1; i < Shared::FAULT_CODE_LENGTH; i++) {
+            if (m_faultStates[i].isActive && FAULT_CONFIGS[i].severity == FAULT) {
+                m_lastFault = FAULT_CONFIGS[i].code;
+                m_lastFaultMs = inputs.tickMs;
+                break;
+            }
+        }
+    }
 }
 
 bool FaultManager::hasActive(FaultSeverity severity) const
 {
-    for (int i = 1; i < Shared::FAULT_CODE_LENGTH; i++) {
+    for (uint8_t i = 1; i < Shared::FAULT_CODE_LENGTH; i++) {
         if (FAULT_CONFIGS[i].severity < severity)
             continue;
 
@@ -55,9 +67,9 @@ bool FaultManager::hasActive(FaultSeverity severity) const
 
 uint8_t FaultManager::getActive(Shared::FaultCode* out, uint8_t bufferSize) const
 {
-    int outCount = 0;
+    uint8_t outCount = 0;
 
-    for (int i = 1; i < Shared::FAULT_CODE_LENGTH && outCount < bufferSize; i++) {
+    for (uint8_t i = 1; i < Shared::FAULT_CODE_LENGTH && outCount < bufferSize; i++) {
         if (m_faultStates[i].isActive) {
             out[outCount] = FAULT_CONFIGS[i].code;
             outCount++;
@@ -65,6 +77,34 @@ uint8_t FaultManager::getActive(Shared::FaultCode* out, uint8_t bufferSize) cons
     }
 
     return outCount;
+}
+
+Shared::FaultCode FaultManager::getLastFault() const
+{
+    return m_lastFault;
+}
+
+uint32_t FaultManager::getLastFaultMs() const
+{
+    return m_lastFaultMs;
+}
+
+bool FaultManager::hasActiveImmediateFault() const
+{
+    for (uint8_t i = 1; i < Shared::FAULT_CODE_LENGTH; i++) {
+        if (m_faultStates[i].isActive && FAULT_CONFIGS[i].response == IMMEDIATE_SHUTDOWN && FAULT_CONFIGS[i].severity == FAULT) {
+            return true;
+        }
+    }
+    return false;
+}
+
+uint16_t FaultManager::getFaultCount(Shared::FaultCode faultCode) const
+{
+    if (faultCode >= Shared::FAULT_CODE_LENGTH)
+        return 0;
+
+    return m_faultStates[faultCode].count;
 }
 
 void FaultManager::evaluate(Shared::FaultCode faultCode, bool condition, uint32_t currentMs)

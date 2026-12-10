@@ -39,6 +39,8 @@ constexpr float BMS_MAX_TEMP_C = 55.0f;
 // Power
 constexpr float PRECHARGE_DONE_RATIO = 0.90f;
 constexpr uint32_t PRECHARGE_TIMEOUT_MS = 3000;
+constexpr uint32_t SHUTDOWN_TIMEOUT_MS = 4000;
+constexpr uint32_t SHUTDOWN_OPEN_TIME_MS = 1000;
 
 constexpr ThrottleMapConfig FORWARD_THROTTLE{THROTTLE_DEADZONE, THROTTLE_CURVE_EXPONENT, MAX_AMPS,
                                              RISE_RATE_PER_S, FALL_RATE_PER_S};

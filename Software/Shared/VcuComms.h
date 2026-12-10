@@ -13,7 +13,7 @@ namespace Shared
     {
         uint32_t tickMs;
         uint8_t currentState;
-        uint8_t faultCode;
+        uint16_t faultFlags;
 
         // VESC
         int32_t rpm;

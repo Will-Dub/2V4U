@@ -16,7 +16,7 @@ VcuController::VcuController(ILogger& logger, FaultManager& faultManager)
 
 void VcuController::init(const VcuInputs& inputs)
 {
-    m_currentState->onEnter(inputs);
+    m_currentState->enter(inputs);
 }
 
 VcuStateId App::Logic::VcuController::getCurrentVcuStateId() const
@@ -24,21 +24,15 @@ VcuStateId App::Logic::VcuController::getCurrentVcuStateId() const
     return m_currentState->getId();
 }
 
-void App::Logic::VcuController::requestFault(Shared::FaultCode code)
+bool App::Logic::VcuController::getHasFault() const
 {
-    // if (m_faultCode == Shared::FAULT_CODE_NONE) {
-    //     m_faultCode = code;
-    // }
+    return m_faultManager.hasActive(FAULT);
 }
 
 VcuStatus App::Logic::VcuController::getStatus() const
 {
-    // return {getCurrentVcuStateId(), m_faultCode};
-}
-
-Shared::FaultCode App::Logic::VcuController::getFaultCode() const
-{
-    // return m_faultCode;
+    // TODO: Put fault flags
+    return {getCurrentVcuStateId(), 0};
 }
 
 bool App::Logic::VcuController::getIsInReverse() const
@@ -49,6 +43,14 @@ bool App::Logic::VcuController::getIsInReverse() const
 bool App::Logic::VcuController::getIsBrakeThrottleLatched() const
 {
     return m_isBrakeThrottleLatched;
+}
+
+void App::Logic::VcuController::enterFault(const VcuInputs& inputs){
+    transitionToState(VcuStateId::FAULT, inputs);
+}
+
+void App::Logic::VcuController::enterShutdown(const VcuInputs& inputs){
+    transitionToState(VcuStateId::SHUTDOWN, inputs);
 }
 
 VcuState* VcuController::getStateInstance(VcuStateId id)
@@ -77,24 +79,27 @@ void VcuController::transitionToState(VcuStateId nextStateId, const VcuInputs& i
 {
     VcuState* nextState = getStateInstance(nextStateId);
 
+    if (nextState == nullptr) return;
+
     if (nextState != m_currentState) {
-        m_currentState->onExit();
+        m_currentState->exit();
         m_currentState = nextState;
-        m_currentState->onEnter(inputs);
+        m_currentState->enter(inputs);
     }
 }
 
 void VcuController::run(const VcuInputs& inputs, VcuOutputs& outputs)
 {
-    const bool isInDrive = (m_currentState->getId() == VcuStateId::DRIVE);
-    const bool isInFault = m_currentState->getId() == VcuStateId::FAULT;
-    Shared::FaultCode fault = Shared::FAULT_CODE_NONE;
+    VcuStateId currentStateId = m_currentState->getId();
+    m_faultManager.update(inputs, currentStateId, m_currentState->getTimeInStateMs(inputs.tickMs));
 
-    // TODO: Go into fault directly for ESTOP
-
-    if (fault != Shared::FAULT_CODE_NONE) {
-        requestFault(fault);
-        transitionToState(VcuStateId::SHUTDOWN, inputs);
+    if (m_faultManager.hasActive(FAULT)) {
+        if (m_faultManager.hasActiveImmediateFault()) {
+            if (currentStateId != VcuStateId::FAULT)
+                enterFault(inputs);
+        } else if (currentStateId != VcuStateId::FAULT && currentStateId != VcuStateId::SHUTDOWN) {
+            enterShutdown(inputs);
+        }
     }
 
     // Pressing brake and throttle

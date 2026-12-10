@@ -30,7 +30,7 @@ void DashTransmitter::sendVcu(const App::Logic::VcuStatus& status,
 
     packet.tickMs = inputs.tickMs;
     packet.currentState = static_cast<uint8_t>(status.stateId);
-    packet.faultCode = static_cast<uint8_t>(status.faultCode);
+    packet.faultFlags = static_cast<uint16_t>(status.faultFlags);
     packet.rpm = inputs.vesc.rpm;
     packet.motorTemp = inputs.vesc.motorTemp;
     packet.mosfetTemp = inputs.vesc.mosfetTemp;
@@ -68,7 +68,7 @@ void DashTransmitter::sendVcu(const App::Logic::VcuStatus& status,
         packet.outputStatusFlags |= (1 << 2);
 
     printf("$VCU,%lu,%u,%u,%ld,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%u,%u,%.2f,%.2f,%.2f,%lu,%lu,%lu\n",
-           packet.tickMs, packet.currentState, packet.faultCode, packet.rpm, packet.motorTemp,
+           packet.tickMs, packet.currentState, packet.faultFlags, packet.rpm, packet.motorTemp,
            packet.mosfetTemp, packet.accelX, packet.accelY, packet.accelZ, packet.throttleRatio,
            packet.inputStatusFlags, packet.outputStatusFlags, packet.motorCurrent,
            packet.inputCurrent, packet.inputVoltage, packet.canRxCount, packet.canTxCount,

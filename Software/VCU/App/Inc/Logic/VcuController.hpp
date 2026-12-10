@@ -22,22 +22,21 @@ class VcuController
     VcuStateShutdown m_stateShutdown;
     VcuStateInit m_stateInit;
     VcuState* m_currentState;
-#bool m_isInReverse = false;
+    bool m_isInReverse = false;
     bool m_isBrakeThrottleLatched = true;
 
     VcuState* getStateInstance(VcuStateId id);
     void transitionToState(VcuStateId nextStateId, const VcuInputs& inputs);
-
-    static bool isBmsTooHot(const App::Logic::BmsData& bms);
+    void enterFault(const VcuInputs& inputs);
+    void enterShutdown(const VcuInputs& inputs);
 
   public:
     VcuController(ILogger& logger, FaultManager& faultManager);
     void run(const VcuInputs& inputs, VcuOutputs& outputs);
     void init(const VcuInputs& inputs);
     VcuStateId getCurrentVcuStateId() const;
-    void requestFault(Shared::FaultCode code);
     VcuStatus getStatus() const;
-    Shared::FaultCode getFaultCode() const;
+    bool getHasFault() const;
     bool getIsInReverse() const;
     bool getIsBrakeThrottleLatched() const;
 };

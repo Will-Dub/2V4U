@@ -20,12 +20,6 @@ VcuStateId VcuStatePrecharge::update(const VcuInputs& inputs, VcuOutputs& output
         return VcuStateId::DRIVE;
     }
 
-    uint32_t currentTimeMs = inputs.tickMs;
-    if (currentTimeMs - m_prechargeStartTimeMs >= Calibration::PRECHARGE_TIMEOUT_MS) {
-        m_context->requestFault(Shared::FAULT_CODE_PRECHARGE_TIMEOUT);
-        return VcuStateId::SHUTDOWN;
-    }
-
     return VcuStateId::SAME;
 }
 

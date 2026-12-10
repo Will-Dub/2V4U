@@ -29,7 +29,7 @@ enum class VcuStateId
 struct VcuStatus
 {
     VcuStateId stateId = VcuStateId::INIT;
-    Shared::FaultCode faultCode = Shared::FAULT_CODE_NONE;
+    uint16_t faultFlags = 0;
 };
 
 struct VescData
