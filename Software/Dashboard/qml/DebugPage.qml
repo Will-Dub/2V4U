@@ -297,6 +297,53 @@ Rectangle {
                 color: AppTheme.colorNeut30
             }
 
+            // Active faults
+            Column {
+                Layout.fillWidth: true
+                spacing: 10
+                Text {
+                    text: "Faults"
+                    color: AppTheme.colorNeut100
+                    font.pixelSize: AppTheme.sizeSmall
+                    font.bold: true
+                }
+
+                Text {
+                    visible: UsbDashReceiver.dashData.activeFaults.length === 0
+                    text: "None"
+                    color: AppTheme.colorNeut60
+                    font.pixelSize: AppTheme.sizeExtraSmall
+                }
+
+                // Left to right, wraps to next row
+                Flow {
+                    width: parent.width
+                    spacing: 6
+
+                    Repeater {
+                        model: UsbDashReceiver.dashData.activeFaults
+
+                        Rectangle {
+                            width: faultText.implicitWidth + 12
+                            height: faultText.implicitHeight + 8
+                            radius: 3
+                            color: "transparent"
+                            border.width: 1
+                            border.color: AppTheme.colorActn
+
+                            Text {
+                                id: faultText
+                                anchors.centerIn: parent
+                                text: modelData
+                                color: AppTheme.colorActn
+                                font.pixelSize: AppTheme.sizeExtraSmall
+                                font.family: AppTheme.fontMono
+                            }
+                        }
+                    }
+                }
+            }
+
             Item {
                 Layout.fillHeight: true
                 Layout.fillWidth: true

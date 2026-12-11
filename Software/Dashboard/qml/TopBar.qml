@@ -41,9 +41,6 @@ Item {
         statusText: {
             if (!UsbDashReceiver.isConnected)
                 return "OFFLINE"
-            if (UsbDashReceiver.dashData.stateStr === "FAULT"
-                    && UsbDashReceiver.dashData.faultStr !== "")
-                return UsbDashReceiver.dashData.faultStr
             return UsbDashReceiver.dashData.stateStr
         }
 

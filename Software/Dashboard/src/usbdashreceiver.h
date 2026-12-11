@@ -20,7 +20,8 @@ struct DashData
     Q_GADGET
     Q_PROPERTY(int tickMs MEMBER tickMs)
     Q_PROPERTY(QString stateStr MEMBER stateStr)
-    Q_PROPERTY(QString faultStr MEMBER faultStr)
+    Q_PROPERTY(int vcuFaultFlags MEMBER vcuFaultFlags)
+    Q_PROPERTY(QStringList activeFaults MEMBER activeFaults)
 
     // VESC
     Q_PROPERTY(int rpm MEMBER rpm)
@@ -39,7 +40,7 @@ struct DashData
     Q_PROPERTY(float accelZ MEMBER accelZ)
 
     // Pillot
-    Q_PROPERTY(float throttlePercent MEMBER throttlePercent)
+    Q_PROPERTY(int throttlePercent MEMBER throttlePercent)
     Q_PROPERTY(bool isBrakePressed MEMBER isBrakePressed)
     Q_PROPERTY(bool isStartPressed MEMBER isStartPressed)
     Q_PROPERTY(bool isEStopPressed MEMBER isEStopPressed)
@@ -52,7 +53,7 @@ struct DashData
     Q_PROPERTY(bool isContactorOn MEMBER isContactorOn)
 
     // BMS
-    Q_PROPERTY(float isBmsOk MEMBER isBmsOk)
+    Q_PROPERTY(bool isBmsOk MEMBER isBmsOk)
     Q_PROPERTY(float bmsVoltage MEMBER bmsVoltage)
     Q_PROPERTY(float bmsCurrent MEMBER bmsCurrent)
     Q_PROPERTY(int bmsProtectionFlags MEMBER bmsProtectionFlags)
@@ -66,7 +67,8 @@ struct DashData
 public:
     int tickMs = 0;
     QString stateStr;
-    QString faultStr;
+    int vcuFaultFlags = 0;
+    QStringList activeFaults;
 
     int rpm = 0;
     float motorTemp = 0.0f;
@@ -124,6 +126,8 @@ public:
     bool isConnected() const;
     bool isDataOld() const;
 
+    static QString faultCodeToString(Shared::FaultCode faultCode);
+
 signals:
     void dashDataChanged();
     void connectionStatusChanged();
@@ -141,15 +145,14 @@ private:
     void parseVcuPacket(const QStringList &parts);
     void parseBMSPacket(const QStringList &parts);
     static QString stateToString(uint8_t stateId);
-    static QString faultCodeToString(Shared::FaultCode faultCode);
 
-    // $VCU,tick,state,rpm,motorTemp,mosfetTemp,ax,ay,az,throttle,inFlags,outFlags,
+    // $VCU,tick,state,protectionFlags,rpm,motorTemp,mosfetTemp,ax,ay,az,throttle,inFlags,outFlags,
     //      motorA,inputA,inputV,canRx,canTx,canTxFail
     enum VcuField
     {
         VcuTick = 1,
         VcuState,
-        VcuFaultCode,
+        VcuFaultFlags,
         VcuRpm,
         VcuMotorTemp,
         VcuMosfetTemp,

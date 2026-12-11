@@ -156,7 +156,13 @@ void UsbDashReceiver::parseVcuPacket(const QStringList &parts)
 
     m_pendingData.tickMs = parts[VcuTick].toInt();
     m_pendingData.stateStr = stateToString(parts[VcuState].toUInt());
-    m_pendingData.faultStr = faultCodeToString(static_cast<Shared::FaultCode>(parts[VcuFaultCode].toUInt()));
+    m_pendingData.vcuFaultFlags = parts[VcuFaultFlags].toInt();
+
+    m_pendingData.activeFaults.clear();
+    for (int i = 1; i < Shared::FAULT_CODE_LENGTH; i++) {
+        if (m_pendingData.vcuFaultFlags & (1 << i))
+            m_pendingData.activeFaults << faultCodeToString(static_cast<Shared::FaultCode>(i));
+    }
 
     m_pendingData.rpm = parts[VcuRpm].toInt();
     m_pendingData.motorTemp = parts[VcuMotorTemp].toFloat();

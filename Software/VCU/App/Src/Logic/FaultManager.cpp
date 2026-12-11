@@ -89,6 +89,16 @@ uint32_t FaultManager::getLastFaultMs() const
     return m_lastFaultMs;
 }
 
+uint16_t FaultManager::getFaultFlags() const{
+    uint16_t flags = 0;
+    for (uint8_t i = 1; i < Shared::FAULT_CODE_LENGTH; i++) {
+        if (m_faultStates[i].isActive) {
+            flags |= (1 << i);
+        }
+    }
+    return flags;
+}
+
 bool FaultManager::hasActiveImmediateFault() const
 {
     for (uint8_t i = 1; i < Shared::FAULT_CODE_LENGTH; i++) {

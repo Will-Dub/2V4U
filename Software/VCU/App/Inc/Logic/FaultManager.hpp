@@ -46,6 +46,7 @@ class FaultManager
     uint8_t getActive(Shared::FaultCode* out, uint8_t bufferSize) const;
     Shared::FaultCode getLastFault() const;
     bool hasActiveImmediateFault() const;
+    uint16_t getFaultFlags() const;
     uint32_t getLastFaultMs() const;
     uint16_t getFaultCount(Shared::FaultCode faultCode) const;
 

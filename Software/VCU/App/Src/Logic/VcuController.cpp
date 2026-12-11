@@ -31,8 +31,7 @@ bool App::Logic::VcuController::getHasFault() const
 
 VcuStatus App::Logic::VcuController::getStatus() const
 {
-    // TODO: Put fault flags
-    return {getCurrentVcuStateId(), 0};
+    return {getCurrentVcuStateId(), m_faultManager.getFaultFlags()};
 }
 
 bool App::Logic::VcuController::getIsInReverse() const
