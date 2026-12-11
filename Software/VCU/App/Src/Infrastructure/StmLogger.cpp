@@ -7,8 +7,6 @@
 
 namespace App::Infrastructure {
 
-StmLogger::StmLogger() {}
-
 void StmLogger::setLogLevel(App::Logic::LogLevel level)
 {
     m_currentLogLevel = level;
@@ -19,17 +17,26 @@ void StmLogger::processLog(const char* color, const char* levelStr, const char* 
 {
     char buffer[256];
     vsnprintf(buffer, sizeof(buffer), format, args);
+#if CFG_LOG_TIMESTAMP
     printf("%s[%8lu][%s] %s%s\r\n", color, HAL_GetTick(), levelStr, buffer, LOG_COLOR_RESET);
+#else
+    printf("%s[%s] %s%s\r\n", color, levelStr, buffer, LOG_COLOR_RESET);
+#endif
 }
 
 void StmLogger::debugf(const char* format, ...)
 {
+#if !CFG_DEBUG_LOG
+    (void)format;
+    return;
+#else
     if (m_currentLogLevel > App::Logic::LogLevel::LEVEL_DEBUG)
         return;
     va_list args;
     va_start(args, format);
     processLog(LOG_COLOR_CYAN, "DEBUG", format, args);
     va_end(args);
+#endif
 }
 
 void StmLogger::infof(const char* format, ...)

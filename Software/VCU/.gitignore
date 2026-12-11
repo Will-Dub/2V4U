@@ -6,3 +6,4 @@ build-tests
 CMakeFiles
 coverage
 LastCoverageResults.log
+build.config.json

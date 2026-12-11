@@ -1,0 +1,8 @@
+{
+    "logLevel": "info",
+    "debugLog": true,
+    "logColors": true,
+    "logTimestamp": true,
+    "bmsBridge": false,
+    "watchdog": true
+}

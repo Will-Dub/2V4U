@@ -11,6 +11,9 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS ON)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Define the build type
 if(NOT CMAKE_BUILD_TYPE)
@@ -97,3 +100,37 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/App/Src/Logic/VcuStateShutdown.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/App/Src/Logic/VcuController.cpp
 )
+
+set(SETTINGS_FILE ${CMAKE_SOURCE_DIR}/build.config.json)
+if(NOT EXISTS ${SETTINGS_FILE})
+    set(SETTINGS_FILE ${CMAKE_SOURCE_DIR}/build.config.exemple.json)
+endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${SETTINGS_FILE})
+file(READ ${SETTINGS_FILE} SETTINGS_JSON)
+
+function(cfg_flag json_key define_name default_value)
+    string(JSON value ERROR_VARIABLE err GET "${SETTINGS_JSON}" ${json_key})
+    if(err)
+        set(value ${default_value})
+    elseif(value STREQUAL "ON" OR value STREQUAL "true")
+        set(value 1)
+    elseif(value STREQUAL "OFF" OR value STREQUAL "false")
+        set(value 0)
+    endif()
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE ${define_name}=${value})
+endfunction()
+
+cfg_flag(debugLog     CFG_DEBUG_LOG     1)
+cfg_flag(logColors    CFG_LOG_COLORS    1)
+cfg_flag(logTimestamp CFG_LOG_TIMESTAMP 1)
+cfg_flag(bmsBridge    CFG_BMS_BRIDGE    0)
+cfg_flag(watchdog     CFG_WATCHDOG      1)
+
+string(JSON level ERROR_VARIABLE err GET "${SETTINGS_JSON}" logLevel)
+if(err)
+    set(level "info")
+endif()
+string(TOUPPER ${level} level)
+target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE CFG_LOG_LEVEL=LEVEL_${level})
+
+target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE -Wundef)
