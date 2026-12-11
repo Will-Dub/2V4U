@@ -30,6 +30,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "App.h"
+#include "BuildConfig.h"
 #include <stdio.h>
 /* USER CODE END Includes */
 
@@ -105,9 +106,11 @@ int main(void)
   MX_LPUART1_UART_Init();
   MX_SPI2_Init();
   MX_TIM6_Init();
-  MX_IWDG_Init();
   MX_UART4_Init();
   /* USER CODE BEGIN 2 */
+  #if CFG_WATCHDOG
+    MX_IWDG_Init();
+  #endif
   HAL_TIM_Base_Start_IT(&htim6);
   HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED);
   HAL_ADC_Start_DMA(&hadc1, (uint32_t*)adcBuffer, ADC_BUFFER_SIZE);

@@ -324,18 +324,23 @@ Rectangle {
                         model: UsbDashReceiver.dashData.activeFaults
 
                         Rectangle {
+                            // Faults in the action color, warnings in gray
+                            readonly property color tint: modelData.isFault
+                                                          ? AppTheme.colorAlert
+                                                          : AppTheme.colorWarn
+
                             width: faultText.implicitWidth + 12
                             height: faultText.implicitHeight + 8
                             radius: 3
                             color: "transparent"
                             border.width: 1
-                            border.color: AppTheme.colorActn
+                            border.color: tint
 
                             Text {
                                 id: faultText
                                 anchors.centerIn: parent
-                                text: modelData
-                                color: AppTheme.colorActn
+                                text: modelData.name
+                                color: parent.tint
                                 font.pixelSize: AppTheme.sizeExtraSmall
                                 font.family: AppTheme.fontMono
                             }

@@ -11,7 +11,6 @@ void VcuStateFault::onEnter(const VcuInputs& inputs)
 
 VcuStateId VcuStateFault::update(const VcuInputs& inputs, VcuOutputs& outputs)
 {
-    outputs.vesc.isMotorEnabled = false;
     outputs.vesc.targetAmp = 0.0f;
     outputs.power.contactor = false;
     outputs.power.prechargeRelay = false;

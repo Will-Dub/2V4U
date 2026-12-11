@@ -21,7 +21,7 @@ struct DashData
     Q_PROPERTY(int tickMs MEMBER tickMs)
     Q_PROPERTY(QString stateStr MEMBER stateStr)
     Q_PROPERTY(int vcuFaultFlags MEMBER vcuFaultFlags)
-    Q_PROPERTY(QStringList activeFaults MEMBER activeFaults)
+    Q_PROPERTY(QVariantList activeFaults MEMBER activeFaults)
 
     // VESC
     Q_PROPERTY(int rpm MEMBER rpm)
@@ -68,7 +68,7 @@ public:
     int tickMs = 0;
     QString stateStr;
     int vcuFaultFlags = 0;
-    QStringList activeFaults;
+    QVariantList activeFaults;
 
     int rpm = 0;
     float motorTemp = 0.0f;

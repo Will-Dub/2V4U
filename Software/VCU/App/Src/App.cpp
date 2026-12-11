@@ -142,10 +142,9 @@ static void applyOutputs(App::Logic::VcuOutputs& outputs, uint32_t currentTickMs
     HAL_GPIO_WritePin(LED_SW_START_GPIO_Port, LED_SW_START_Pin,
                       outputs.lights.startLed ? GPIO_PIN_SET : GPIO_PIN_RESET);
 
-    if (outputs.vesc.isMotorEnabled) {
-        vescDriver.sendAmpCommand(outputs.vesc.targetAmp);
-    } else {
-        vescDriver.sendAmpCommand(0.0f);
+    if (outputs.power.contactor) {
+        const float amps = outputs.vesc.isMotorEnabled ? outputs.vesc.targetAmp : 0.0f;
+        vescDriver.sendAmpCommand(amps);
     }
 
     buzzer.set(outputs.buzzer.mode, outputs.buzzer.beepMs, outputs.buzzer.pauseMs);
@@ -167,6 +166,10 @@ extern "C" void App_Init(volatile uint16_t* throttleDmaPtr)
 
 extern "C" void App_Run(void)
 {
+#if CFG_WATCHDOG
+    HAL_IWDG_Refresh(&hiwdg);
+#endif
+
     uint32_t currentTickMs = HAL_GetTick();
 
     vescDriver.processSlots(currentTickMs);
@@ -188,6 +191,4 @@ extern "C" void App_Run(void)
 
     dashTransmitter.process(vcuController.getStatus(), inputs, outputs);
     buzzer.update(currentTickMs);
-
-    HAL_IWDG_Refresh(&hiwdg);
 }

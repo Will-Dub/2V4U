@@ -160,8 +160,13 @@ void UsbDashReceiver::parseVcuPacket(const QStringList &parts)
 
     m_pendingData.activeFaults.clear();
     for (int i = 1; i < Shared::FAULT_CODE_LENGTH; i++) {
-        if (m_pendingData.vcuFaultFlags & (1 << i))
-            m_pendingData.activeFaults << faultCodeToString(static_cast<Shared::FaultCode>(i));
+        if (!(m_pendingData.vcuFaultFlags & (1 << i)))
+            continue;
+
+        QVariantMap fault;
+        fault["name"] = faultCodeToString(static_cast<Shared::FaultCode>(i));
+        fault["isFault"] = Shared::FAULT_TABLE[i].severity == Shared::SEVERITY_FAULT;
+        m_pendingData.activeFaults << fault;
     }
 
     m_pendingData.rpm = parts[VcuRpm].toInt();
@@ -272,35 +277,7 @@ QString UsbDashReceiver::stateToString(uint8_t stateId)
 
 QString UsbDashReceiver::faultCodeToString(Shared::FaultCode faultCode)
 {
-    switch (faultCode)
-    {
-    case Shared::FAULT_CODE_ESTOP:
-        return "E-STOP";
-    case Shared::FAULT_CODE_THROTTLE_INVALID:
-        return "THROTTLE";
-    case Shared::FAULT_CODE_PRECHARGE_TIMEOUT:
-        return "PRECHARGE";
-    case Shared::FAULT_CODE_VESC_LOST:
-        return "VESC LOST";
-    case Shared::FAULT_CODE_VESC_LOW_VOLTAGE:
-        return "VESC LOW VOLT";
-    case Shared::FAULT_CODE_VESC_HIGH_CURRENT:
-        return "VESC HIGH AMP";
-    case Shared::FAULT_CODE_VESC_HIGH_TEMPERATURE:
-        return "VESC HIGH TEMP";
-    case Shared::FAULT_CODE_BMS_LOST:
-        return "BMS LOST";
-    case Shared::FAULT_CODE_BMS_HIGH_CELL_DELTA:
-        return "BMS HIGH DELTA";
-    case Shared::FAULT_CODE_BMS_HIGH_CURRENT:
-        return "BMS HIGH AMP";
-    case Shared::FAULT_CODE_BMS_PROTECTION:
-        return "BMS PROTECTION";
-    case Shared::FAULT_CODE_BMS_LOW_VOLTAGE:
-        return "BMS LOW VOLT";
-    case Shared::FAULT_CODE_BMS_HIGH_TEMPERATURE:
-        return "BMS HIGH TEMP";
-    default:
-        return "";
-    }
+    if (faultCode >= Shared::FAULT_CODE_LENGTH)
+        return QStringLiteral("UNKNOWN");
+    return QString::fromLatin1(Shared::FAULT_TABLE[faultCode].name);
 }

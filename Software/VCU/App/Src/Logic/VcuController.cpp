@@ -26,7 +26,7 @@ VcuStateId App::Logic::VcuController::getCurrentVcuStateId() const
 
 bool App::Logic::VcuController::getHasFault() const
 {
-    return m_faultManager.hasActive(FAULT);
+    return m_faultManager.hasActive(Shared::SEVERITY_FAULT);
 }
 
 VcuStatus App::Logic::VcuController::getStatus() const
@@ -44,11 +44,13 @@ bool App::Logic::VcuController::getIsBrakeThrottleLatched() const
     return m_isBrakeThrottleLatched;
 }
 
-void App::Logic::VcuController::enterFault(const VcuInputs& inputs){
+void App::Logic::VcuController::enterFault(const VcuInputs& inputs)
+{
     transitionToState(VcuStateId::FAULT, inputs);
 }
 
-void App::Logic::VcuController::enterShutdown(const VcuInputs& inputs){
+void App::Logic::VcuController::enterShutdown(const VcuInputs& inputs)
+{
     transitionToState(VcuStateId::SHUTDOWN, inputs);
 }
 
@@ -78,7 +80,8 @@ void VcuController::transitionToState(VcuStateId nextStateId, const VcuInputs& i
 {
     VcuState* nextState = getStateInstance(nextStateId);
 
-    if (nextState == nullptr) return;
+    if (nextState == nullptr)
+        return;
 
     if (nextState != m_currentState) {
         m_currentState->exit();
@@ -92,7 +95,7 @@ void VcuController::run(const VcuInputs& inputs, VcuOutputs& outputs)
     VcuStateId currentStateId = m_currentState->getId();
     m_faultManager.update(inputs, currentStateId, m_currentState->getTimeInStateMs(inputs.tickMs));
 
-    if (m_faultManager.hasActive(FAULT)) {
+    if (m_faultManager.hasActive(Shared::SEVERITY_FAULT)) {
         if (m_faultManager.hasActiveImmediateFault()) {
             if (currentStateId != VcuStateId::FAULT)
                 enterFault(inputs);
