@@ -1,5 +1,7 @@
 #include "DashTransmitter.hpp"
 
+#include "BuildConfig.h"
+
 #include <stdio.h>
 
 static_assert(App::Logic::BmsData::MAX_CELLS == Shared::BMS_CELL_COUNT,
@@ -41,6 +43,7 @@ void DashTransmitter::sendVcu(const App::Logic::VcuStatus& status,
     packet.accelY = inputs.imu.Ay;
     packet.accelZ = inputs.imu.Az;
     packet.throttleRatio = inputs.pilot.throttleRatio;
+    packet.targetAmp = outputs.vesc.targetAmp;
     packet.canRxCount = inputs.vesc.rxCount;
     packet.canTxCount = inputs.vesc.txCount;
     packet.canTxFailCount = inputs.vesc.txFailCount;
@@ -67,12 +70,22 @@ void DashTransmitter::sendVcu(const App::Logic::VcuStatus& status,
     if (outputs.power.contactor)
         packet.outputStatusFlags |= (1 << 2);
 
-    printf("$VCU,%lu,%u,%u,%ld,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%u,%u,%.2f,%.2f,%.2f,%lu,%lu,%lu\n",
-           packet.tickMs, packet.currentState, packet.faultFlags, packet.rpm, packet.motorTemp,
-           packet.mosfetTemp, packet.accelX, packet.accelY, packet.accelZ, packet.throttleRatio,
-           packet.inputStatusFlags, packet.outputStatusFlags, packet.motorCurrent,
-           packet.inputCurrent, packet.inputVoltage, packet.canRxCount, packet.canTxCount,
-           packet.canTxFailCount);
+#if CFG_DASH_FORMAT == CFG_DASH_FORMAT_TELEPLOT
+    printf(">state:%u\n>faults:%u\n>rpm:%ld\n>throttle:%.3f\n>targetAmp:%.2f\n"
+           ">motorA:%.2f\n>inputA:%.2f\n>inputV:%.2f\n>motorTemp:%.1f\n>mosfetTemp:%.1f\n"
+           ">inFlags:%u\n>outFlags:%u\n",
+           packet.currentState, packet.faultFlags, packet.rpm, packet.throttleRatio,
+           packet.targetAmp, packet.motorCurrent, packet.inputCurrent, packet.inputVoltage,
+           packet.motorTemp, packet.mosfetTemp, packet.inputStatusFlags, packet.outputStatusFlags);
+#else
+    printf(
+        "$VCU,%lu,%u,%u,%ld,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%u,%u,%.2f,%.2f,%.2f,%lu,%lu,%lu,%.2f\n",
+        packet.tickMs, packet.currentState, packet.faultFlags, packet.rpm, packet.motorTemp,
+        packet.mosfetTemp, packet.accelX, packet.accelY, packet.accelZ, packet.throttleRatio,
+        packet.inputStatusFlags, packet.outputStatusFlags, packet.motorCurrent, packet.inputCurrent,
+        packet.inputVoltage, packet.canRxCount, packet.canTxCount, packet.canTxFailCount,
+        packet.targetAmp);
+#endif
 }
 
 void DashTransmitter::sendBms(const App::Logic::VcuInputs& inputs)
@@ -84,7 +97,32 @@ void DashTransmitter::sendBms(const App::Logic::VcuInputs& inputs)
 
     const App::Logic::BmsData& bms = inputs.bms;
 
-    printf("$BMS,%u,%.2f,%.2f,%u,%u", bms.isOk ? 1 : 0, bms.packVoltageV, bms.packCurrentA, bms.protectionFlags,bms.fetStatus);
+#if CFG_DASH_FORMAT == CFG_DASH_FORMAT_TELEPLOT
+    uint16_t minMv = 0xFFFF;
+    uint16_t maxMv = 0;
+    for (uint8_t i = 0; i < App::Logic::BmsData::MAX_CELLS; i++) {
+        const uint16_t mv = bms.cellMv[i];
+        if (mv == 0)
+            continue;
+        if (mv < minMv)
+            minMv = mv;
+        if (mv > maxMv)
+            maxMv = mv;
+    }
+    if (maxMv == 0)
+        minMv = 0;
+
+    printf(">bmsOk:%u\n>bmsV:%.2f\n>bmsA:%.2f\n>cellMin:%u\n>cellMax:%u\n>cellDelta:%u\n"
+           ">bmsProt:%u\n>bmsFet:%u\n",
+           bms.isOk ? 1 : 0, bms.packVoltageV, bms.packCurrentA, minMv, maxMv,
+           static_cast<uint16_t>(maxMv - minMv), bms.protectionFlags, bms.fetStatus);
+
+    for (uint8_t i = 0; i < bms.tempCount && i < Shared::BMS_TEMP_COUNT; i++) {
+        printf(">bmsTemp%u:%.1f\n", i, bms.tempC[i]);
+    }
+#else
+    printf("$BMS,%u,%.2f,%.2f,%u,%u", bms.isOk ? 1 : 0, bms.packVoltageV, bms.packCurrentA,
+           bms.protectionFlags, bms.fetStatus);
 
     // Temperature
     for (uint8_t i = 0; i < Shared::BMS_TEMP_COUNT; i++) {
@@ -113,5 +151,6 @@ void DashTransmitter::sendBms(const App::Logic::VcuInputs& inputs)
     }
 
     printf("\n");
+#endif
 }
 } // namespace App::Infrastructure

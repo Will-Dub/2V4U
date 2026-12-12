@@ -51,6 +51,7 @@ struct DashData
     Q_PROPERTY(bool isMotorEnabled MEMBER isMotorEnabled)
     Q_PROPERTY(bool isPrechargeOn MEMBER isPrechargeOn)
     Q_PROPERTY(bool isContactorOn MEMBER isContactorOn)
+    Q_PROPERTY(float targetAmp MEMBER targetAmp)
 
     // BMS
     Q_PROPERTY(bool isBmsOk MEMBER isBmsOk)
@@ -85,6 +86,7 @@ public:
     float accelZ = 0.0f;
 
     int throttlePercent = 0;
+    float targetAmp = 0.0f;
     bool isBrakePressed = false;
     bool isStartPressed = false;
     bool isEStopPressed = false;
@@ -168,6 +170,7 @@ private:
         VcuCanRx,
         VcuCanTx,
         VcuCanTxFail,
+        VcuTargetAmp,
         VcuFieldCount
     };
 

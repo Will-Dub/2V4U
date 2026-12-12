@@ -149,6 +149,12 @@ Rectangle {
                         unitText: "%"
                     }
                     SensorRow {
+                        signalName: "Target Amp"
+                        sourceName: "VCU"
+                        valText: UsbDashReceiver.dashData.targetAmp
+                        unitText: "Amp"
+                    }
+                    SensorRow {
                         signalName: "Input Voltage"
                         sourceName: "VESC CAN"
                         valText: UsbDashReceiver.dashData.inputVoltage

@@ -184,6 +184,7 @@ void UsbDashReceiver::parseVcuPacket(const QStringList &parts)
     m_pendingData.accelZ = parts[VcuAccelZ].toFloat();
 
     m_pendingData.throttlePercent = parts[VcuThrottle].toFloat() * 100;
+    m_pendingData.targetAmp = parts[VcuTargetAmp].toFloat();
 
     const unsigned in = parts[VcuInputFlags].toUInt();
     m_pendingData.isBrakePressed = isSet(in, InBrake);

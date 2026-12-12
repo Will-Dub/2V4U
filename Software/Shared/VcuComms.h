@@ -38,6 +38,8 @@ namespace Shared
 
         uint8_t inputStatusFlags;
         uint8_t outputStatusFlags;
+
+        float targetAmp;
     };
 #pragma pack(pop)
 }

@@ -4,5 +4,6 @@
     "logColors": true,
     "logTimestamp": true,
     "bmsBridge": false,
-    "watchdog": true
+    "watchdog": true,
+    "dashFormat": "packet"
 }

@@ -102,14 +102,17 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 )
 
 set(SETTINGS_FILE ${CMAKE_SOURCE_DIR}/build.config.json)
+
 if(NOT EXISTS ${SETTINGS_FILE})
     set(SETTINGS_FILE ${CMAKE_SOURCE_DIR}/build.config.exemple.json)
 endif()
+
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${SETTINGS_FILE})
 file(READ ${SETTINGS_FILE} SETTINGS_JSON)
 
 function(cfg_flag json_key define_name default_value)
     string(JSON value ERROR_VARIABLE err GET "${SETTINGS_JSON}" ${json_key})
+
     if(err)
         set(value ${default_value})
     elseif(value STREQUAL "ON" OR value STREQUAL "true")
@@ -117,20 +120,32 @@ function(cfg_flag json_key define_name default_value)
     elseif(value STREQUAL "OFF" OR value STREQUAL "false")
         set(value 0)
     endif()
+
     target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE ${define_name}=${value})
 endfunction()
 
-cfg_flag(debugLog     CFG_DEBUG_LOG     1)
-cfg_flag(logColors    CFG_LOG_COLORS    1)
+cfg_flag(debugLog CFG_DEBUG_LOG 1)
+cfg_flag(logColors CFG_LOG_COLORS 1)
 cfg_flag(logTimestamp CFG_LOG_TIMESTAMP 1)
-cfg_flag(bmsBridge    CFG_BMS_BRIDGE    0)
-cfg_flag(watchdog     CFG_WATCHDOG      1)
+cfg_flag(bmsBridge CFG_BMS_BRIDGE 0)
+cfg_flag(watchdog CFG_WATCHDOG 1)
 
 string(JSON level ERROR_VARIABLE err GET "${SETTINGS_JSON}" logLevel)
+
 if(err)
     set(level "info")
 endif()
+
 string(TOUPPER ${level} level)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE CFG_LOG_LEVEL=LEVEL_${level})
+
+string(JSON dashFormat ERROR_VARIABLE err GET "${SETTINGS_JSON}" dashFormat)
+
+if(err)
+    set(dashFormat "packet")
+endif()
+
+string(TOUPPER ${dashFormat} dashFormat)
+target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE CFG_DASH_FORMAT=CFG_DASH_FORMAT_${dashFormat})
 
 target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE -Wundef)
