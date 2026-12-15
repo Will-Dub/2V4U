@@ -1,0 +1,218 @@
+connectors:
+  BATTERY:
+    pincount: 2
+    type: LiFePO4 16S (58.4 V max)
+    pinlabels: [B+, B-]
+  BMS:
+    pincount: 2
+    type: JBD BMS 100 A
+    pinlabels: [B-, P-]
+
+  QS8-F:
+    pincount: 1
+    type: QS8 antispark (female)
+    pinlabels: [+]
+  QS8-M:
+    pincount: 1
+    type: QS8 antispark (male)
+    pinlabels: [+]
+
+  FUSE-ANL:
+    pincount: 2
+    type: ANL fuse 120 A
+    pinlabels: [IN, OUT]
+
+  CONTACTOR:
+    pincount: 4
+    type: AHL contactor 48 V
+    pinlabels: [MAIN-IN, MAIN-OUT, COIL+, COIL-]
+  RELAY:
+    pincount: 4
+    type: Precharge relay JD-2912 (48 V)
+    pinlabels: [IN, OUT, COIL+, COIL-]
+  PRE-RES:
+    pincount: 2
+    type: Precharge resistor 100R 100W
+    pinlabels: [A, B]
+
+  VESC:
+    pincount: 5
+    type: Flipsky 75100 Pro
+    pinlabels: [BAT+, BAT-, A, B, C]
+  MOTOR:
+    pincount: 3
+    type: QS120 60H
+    pinlabels: [A, B, C]
+
+  FUSE-3A:
+    pincount: 2
+    type: Fuse 3 A
+    pinlabels: [IN, OUT]
+  ESTOP-NC:
+    pincount: 2
+    type: E-stop power contact (NC)
+    pinlabels: [IN, OUT]
+
+  FUSE-2A:
+    pincount: 2
+    type: Fuse 2 A
+    pinlabels: [IN, OUT]
+    notes: Converter side
+  XT60-F:
+    pincount: 2
+    type: XT60 (female)
+    pinlabels: [+, -]
+  XT60-M:
+    pincount: 2
+    type: XT60 (male)
+    pinlabels: [+, -]
+  CONVERTER:
+    pincount: 2
+    type: Converter 48 V to 5 V
+    pinlabels: [VIN, GND]
+    notes: 5V out to VCU
+
+cables:
+  W-BAT-POS:
+    colors: [RD]
+    gauge: 8 AWG
+    length: 0.2
+  W-QS8-FUSE:
+    colors: [RD]
+    gauge: 8 AWG
+    length: 0.2
+  W-FUSE-CON:
+    colors: [RD]
+    gauge: 8 AWG
+    length: 0.3
+  W-CON-VESC:
+    colors: [RD]
+    gauge: 8 AWG
+    length: 0.5
+
+  W-BAT-NEG:
+    colors: [BK]
+    gauge: 8 AWG
+    length: 0.2
+  W-BMS-VESC:
+    colors: [BK]
+    gauge: 8 AWG
+    length: 0.6
+
+  W-FUSE-PRE:
+    colors: [RD]
+    gauge: 18 AWG
+    length: 0.3
+  W-PRE-RES:
+    colors: [RD]
+    gauge: 18 AWG
+    length: 0.2
+  W-RES-CON:
+    colors: [RD]
+    gauge: 18 AWG
+    length: 0.3
+
+  W-PHASE:
+    colors: [YE, GN, BU]
+    gauge: 8 AWG
+    length: 0.4
+
+  W-COIL-FEED:
+    colors: [RD]
+    gauge: 20 AWG
+    length: 0.3
+  W-ESTOP-IN:
+    colors: [RD]
+    gauge: 20 AWG
+    length: 0.5
+  W-ESTOP-COILS:
+    colors: [RD, RD]
+    gauge: 20 AWG
+    length: 0.5
+
+  W-LV-FUSE:
+    colors: [RD]
+    gauge: 18 AWG
+    length: 0.1
+  W-LV-BAT:
+    colors: [RD, BK]
+    gauge: 18 AWG
+    length: 0.3
+  W-LV-CONV:
+    colors: [RD, BK]
+    gauge: 18 AWG
+    length: 0.3
+
+connections:
+  # + path
+  - - BATTERY: [1]
+    - W-BAT-POS: [1]
+    - QS8-F: [1]
+    - "-->"
+    - QS8-M: [1]
+    - W-QS8-FUSE: [1]
+    - FUSE-ANL: [1]
+  - - FUSE-ANL: [2]
+    - W-FUSE-CON: [1]
+    - CONTACTOR: [1]
+  - - CONTACTOR: [2]
+    - W-CON-VESC: [1]
+    - VESC: [1]
+
+  # - path
+  - - BATTERY: [2]
+    - W-BAT-NEG: [1]
+    - BMS: [1]
+  - - BMS: [2]
+    - W-BMS-VESC: [1]
+    - VESC: [2]
+
+  # Precharge
+  - - FUSE-ANL: [2]
+    - W-FUSE-PRE: [1]
+    - RELAY: [1]
+  - - RELAY: [2]
+    - W-PRE-RES: [1]
+    - PRE-RES: [1]
+  - - PRE-RES: [2]
+    - W-RES-CON: [1]
+    - CONTACTOR: [2]
+
+  # Motor
+  - - VESC: [3, 4, 5]
+    - W-PHASE: [1, 2, 3]
+    - MOTOR: [1, 2, 3]
+
+  # Coil supply from Estop
+  - - FUSE-ANL: [2]
+    - W-COIL-FEED: [1]
+    - FUSE-3A: [1]
+  - - FUSE-3A: [2]
+    - W-ESTOP-IN: [1]
+    - ESTOP-NC: [1]
+  - - ESTOP-NC: [2]
+    - W-ESTOP-COILS: [1]
+    - CONTACTOR: [3]
+  - - ESTOP-NC: [2]
+    - W-ESTOP-COILS: [2]
+    - RELAY: [3]
+
+  # Converter
+  - - BATTERY: [1]
+    - W-LV-BAT: [1]
+    - XT60-F: [1]
+  - - BMS: [2]
+    - W-LV-BAT: [2]
+    - XT60-F: [2]
+  - - XT60-F: [1, 2]
+    - "-->"
+    - XT60-M: [1, 2]
+  - - XT60-M: [1]
+    - W-LV-FUSE: [1]
+    - FUSE-2A: [1]
+  - - FUSE-2A: [2]
+    - W-LV-CONV: [1]
+    - CONVERTER: [1]
+  - - XT60-M: [2]
+    - W-LV-CONV: [2]
+    - CONVERTER: [2]

@@ -1,31 +1,21 @@
 # 2V4U
  
-A gas go-kart converted to electric: custom vehicle control unit (VCU), Qt dashboard and wiring docs.
- 
-![The kart](Docs/Images/kart.jpg)
+A gas gokart converted to electric. It's a 51V/100A project with a 2kW motor.
+
+Right now the full system is running on a motor test stand I made. Next step is mounting it to the kart, I am aiming for a first drive in spring 2027.
  
 ## System
  
-```mermaid
-flowchart LR
-    BAT["Battery<br/>16S LiFePO4, 51 V, 31 Ah"] --- BMS["JBD BMS<br/>100 A"]
-    BMS -- UART --> VCU["VCU<br/>STM32G431"]
-    THR["Throttle<br/>(Hall)"] -- ADC --> VCU
-    IMU["IMU"] -- SPI --> VCU
-    VCU -- CAN --> VESC["Flipsky 75100<br/>(VESC)"]
-    VESC --> MOT["QS120 60H<br/>2 kW hub motor"]
-    VCU -- USB --> DASH["Qt dashboard"]
-    VCU --> CON["Contactor +<br/>precharge"]
-```
- 
+![Signal wiring](Docs/Images/SystemArchitecture.png)
+
 | Part | What |
 |---|---|
-| Battery | 16S LiFePO4, ~51 V, 31 Ah |
-| BMS | JBD SP16S020, 100 A, read over UART |
-| Motor controller | Flipsky FSESC 75100 (VESC), commanded over CAN |
+| Battery | 16S LiFePO4, ~51 V 31 Ah |
+| BMS | JBD SP16S020, max of 100 A, comm over UART |
+| Motor controller | Flipsky FSESC 75100 (VESC), comm over CAN |
 | Motor | QS120 V3 60H, 2 kW |
-| VCU | STM32G431 (Nucleo-G431RB) |
-| Dashboard | Qt 6 / QML, over USB serial |
+| VCU | STM32G431 |
+| Dashboard | RPi 3B+, Qt/QML app |
  
 ## VCU state machine
 
@@ -39,13 +29,13 @@ Software/VCU/Tests   GoogleTest units
 Software/Dashboard   Dashboard
 Software/Shared      Fault codes and shared data
 Hardware/            KiCad schematic and PCB
-Docs/                Architecture, state diagram, wiring, BOM
+Docs/                Architecture, state diagram, wiring, BOM, images
 Other/vesc.dbc       VESC CAN messages
 ```
  
 ## Build
  
-**VCU firmware** (needs `arm-none-eabi-gcc`, CMake, Ninja):
+**VCU** (need `arm-none-eabi-gcc`, CMake, Ninja):
  
 ```bash
 cd Software/VCU
@@ -54,7 +44,7 @@ cmake --preset Debug
 cmake --build --preset Debug
 ```
  
-**Tests** (run on your PC, no board needed):
+**Tests**:
  
 ```bash
 cd Software/VCU/Tests
@@ -62,12 +52,7 @@ cmake -B build && cmake --build build
 ctest --test-dir build
 ```
  
-**Dashboard** (needs Qt 6 with SerialPort): open `Software/Dashboard/CMakeLists.txt` in Qt Creator, or:
- 
-```bash
-cd Software/Dashboard
-cmake -B build && cmake --build build
-```
+**Dashboard** (need Qt 6 with SerialPort): open `Software/Dashboard/CMakeLists.txt` in Qt Creator
  
 ## Hardware
  
@@ -77,7 +62,7 @@ cmake -B build && cmake --build build
 
 | Motor test stand | Signal wiring |
 |---|---|
-| ![Test stand](Docs/Images/test-stand.jpg) | ![Signal wiring](Docs/Wiring/signal.png) |
+| ![Test stand](Docs/Images/test-stand.jpg) | ![Signal wiring](Docs/Images/SignalWiring.png)
 
 ## Status
  
