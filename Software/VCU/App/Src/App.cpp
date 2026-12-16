@@ -31,7 +31,7 @@ static App::Drivers::BmsDriver bmsDriver(huart4);
 static App::Drivers::VescCanDriver vescDriver(hfdcan1);
 static App::Drivers::DebounceButton brakeButton(true);
 static App::Drivers::DebounceButton boardButton;
-static App::Drivers::DebounceButton eStopButton;
+static App::Drivers::DebounceButton eStopButton(true);
 static App::Drivers::DebounceButton forwardButton;
 static App::Drivers::DebounceButton startButton;
 static App::Drivers::ImuDriver imuDriver(hspi2, SPI2_IMU_NCS_GPIO_Port, SPI2_IMU_NCS_Pin);
