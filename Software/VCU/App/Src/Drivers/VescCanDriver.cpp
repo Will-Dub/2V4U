@@ -169,9 +169,9 @@ void VescCanDriver::decodeStatus4(const uint8_t* data)
 
 void VescCanDriver::decodeStatus5(const uint8_t* data)
 {
-    vesc_vesc_status5_v1_t st;
-    vesc_vesc_status5_v1_unpack(&st, data, 8);
-    m_data.inputVoltage = st.status_input_voltage_v1 / 10.0f;
+    // TODO: Fix dbc instead
+    const int16_t voltageRaw = static_cast<int16_t>((data[4] << 8) | data[5]);
+    m_data.inputVoltage = voltageRaw / 10.0f;
 }
 
 bool VescCanDriver::slotForCommand(uint8_t commandId, Slot& slot)

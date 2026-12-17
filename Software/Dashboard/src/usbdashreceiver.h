@@ -57,6 +57,7 @@ struct DashData
     Q_PROPERTY(bool isBmsOk MEMBER isBmsOk)
     Q_PROPERTY(float bmsVoltage MEMBER bmsVoltage)
     Q_PROPERTY(float bmsCurrent MEMBER bmsCurrent)
+    Q_PROPERTY(int bmsSocPercent MEMBER bmsSocPercent)
     Q_PROPERTY(int bmsProtectionFlags MEMBER bmsProtectionFlags)
     Q_PROPERTY(int bmsFetStatus MEMBER bmsFetStatus)
     Q_PROPERTY(QVariantList cellVoltages MEMBER cellVoltages)
@@ -100,6 +101,7 @@ public:
     bool isBmsOk = false;
     float bmsVoltage = 0.0f;
     float bmsCurrent = 0.0f;
+    int bmsSocPercent = 0;
     int bmsProtectionFlags = 0;
     int bmsFetStatus = 0;
     QVariantList cellVoltages;
@@ -174,15 +176,16 @@ private:
         VcuFieldCount
     };
 
-    // $BMS,packV,packA,fetStatus,tempC1,...,cellV1,...
+    // $BMS,packV,packA,socPercent,fetStatus,tempC1,...,cellV1,...
     enum BmsField
     {
         BmsOk = 1,
         BmsVoltage = 2,
         BmsCurrent = 3,
-        BmsProtectionFlags = 4,
-        BmsFetStatus = 5,
-        BmsFirstTemp = 6,
+        BmsSocPercent = 4,
+        BmsProtectionFlags = 5,
+        BmsFetStatus = 6,
+        BmsFirstTemp = 7,
         BmsFirstCell = BmsFirstTemp + Shared::BMS_TEMP_COUNT,
         BmsFirstCellLow = BmsFirstCell + Shared::BMS_CELL_COUNT,
         BmsFirstCellHigh = BmsFirstCellLow + Shared::BMS_CELL_COUNT,

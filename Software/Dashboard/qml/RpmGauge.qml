@@ -76,13 +76,14 @@ Item {
 
     // Scale numbers
     Repeater {
-        model: 10
+        // One label per 1000 rpm, spread over the full sweep
+        model: Math.floor(root.maxRpm / 1000) + 1
 
         Item {
             width: root.gaugeSize
             height: root.gaugeSize
             anchors.centerIn: parent
-            rotation: root.startAngle + index * root.sweepAngle / 9
+            rotation: root.startAngle + (index * 1000 / root.maxRpm) * root.sweepAngle
 
             Text {
                 anchors.right: parent.right

@@ -7,7 +7,7 @@
 namespace App::Logic::Calibration {
 
 // Motor/VESC
-constexpr float MAX_AMPS = 95.0f;
+constexpr float MAX_AMPS = 5.0f;
 constexpr float REVERSE_AMPS_RATIO = 0.5f;
 constexpr float VESC_MAX_MOTOR_TEMP_C = 100.0f;
 constexpr float VESC_MAX_MOSFET_TEMP_C = 85.0f;
@@ -27,7 +27,7 @@ constexpr float SHUTDOWN_CURRENT_A = 1.0f;
 
 // Fault
 constexpr uint32_t FAULT_BLINK_MS = 500;
-constexpr uint32_t FAULT_BEEP_MS = 50;
+constexpr uint32_t FAULT_BEEP_MS = 1000;
 constexpr uint32_t FAULT_BEEP_PAUSE_MS = 2000;
 
 // BMS

@@ -45,7 +45,7 @@ Rectangle {
     }
 
     // Bar chart: +-barSpanV around the average, flat bars = balanced pack
-    readonly property real barSpanV: 0.060
+    readonly property real barSpanV: 0.150
     // Deviation where a bar starts turning red / is fully red
     readonly property real devStartV: 0.015
     readonly property real devFullV: 0.030

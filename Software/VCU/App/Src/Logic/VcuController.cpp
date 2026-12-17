@@ -112,7 +112,7 @@ void VcuController::run(const VcuInputs& inputs, VcuOutputs& outputs)
         m_isBrakeThrottleLatched = true;
 
     // Reverse and forward change
-    if (inputs.vesc.rpm == 0.0f && inputs.pilot.isBrakePressed) {
+    if (inputs.vesc.rpm == 0.0f) {
         if (inputs.pilot.isForwardDirection) {
             m_isInReverse = false;
         } else {

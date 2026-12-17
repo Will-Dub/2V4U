@@ -27,12 +27,12 @@ Rectangle {
             spacing: 40
 
             QuickStat {
-                labelText: "RPM"
+                labelText: "ERPM"
                 valueText: UsbDashReceiver.dashData.rpm
                 unitText: "rpm"
             }
             QuickStat {
-                labelText: "THROTTLE"
+                labelText: "Throttle"
                 valueText: UsbDashReceiver.dashData.throttlePercent
                 unitText: "%"
             }
@@ -125,51 +125,39 @@ Rectangle {
                     width: parent.width
 
                     SensorRow {
-                        signalName: "RPM"
-                        sourceName: "VESC CAN"
-                        valText: UsbDashReceiver.dashData.rpm
-                        unitText: "rpm"
-                    }
-                    SensorRow {
                         signalName: "Motor Current"
                         sourceName: "VESC CAN"
-                        valText: UsbDashReceiver.dashData.motorCurrent
+                        valText: UsbDashReceiver.dashData.motorCurrent.toFixed(1)
                         unitText: "Amp"
                     }
                     SensorRow {
                         signalName: "Input Current"
                         sourceName: "VESC CAN"
-                        valText: UsbDashReceiver.dashData.inputCurrent
+                        valText: UsbDashReceiver.dashData.inputCurrent.toFixed(1)
                         unitText: "Amp"
-                    }
-                    SensorRow {
-                        signalName: "Throttle"
-                        sourceName: "ADC"
-                        valText: UsbDashReceiver.dashData.throttlePercent
-                        unitText: "%"
                     }
                     SensorRow {
                         signalName: "Target Amp"
                         sourceName: "VCU"
-                        valText: UsbDashReceiver.dashData.targetAmp
+                        valText: UsbDashReceiver.dashData.targetAmp.toFixed(1)
                         unitText: "Amp"
                     }
                     SensorRow {
                         signalName: "Input Voltage"
                         sourceName: "VESC CAN"
-                        valText: UsbDashReceiver.dashData.inputVoltage
+                        valText: UsbDashReceiver.dashData.inputVoltage.toFixed(1)
                         unitText: "V"
                     }
                     SensorRow {
                         signalName: "Mosfet Temp"
                         sourceName: "ADC"
-                        valText: UsbDashReceiver.dashData.mosfetTemp
+                        valText: UsbDashReceiver.dashData.mosfetTemp.toFixed(1)
                         unitText: "°C"
                     }
                     SensorRow {
                         signalName: "Motor Temp"
                         sourceName: "ADC"
-                        valText: UsbDashReceiver.dashData.motorTemp
+                        valText: UsbDashReceiver.dashData.motorTemp.toFixed(1)
                         unitText: "°C"
                     }
                 }

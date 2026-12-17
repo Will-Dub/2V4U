@@ -21,7 +21,7 @@ class ThrottleHallSensor
 
     static constexpr uint16_t FAULT_MIN = 500;
     static constexpr uint16_t FAULT_MAX = 4500;
-    static constexpr uint16_t PEDAL_MIN = 650;
+    static constexpr uint16_t PEDAL_MIN = 660;
     static constexpr uint16_t PEDAL_MAX = 4100;
     static constexpr uint8_t COUNT_BAD_READ_TO_FAULT = 10;
 };

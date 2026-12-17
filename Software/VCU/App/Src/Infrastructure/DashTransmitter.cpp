@@ -121,8 +121,8 @@ void DashTransmitter::sendBms(const App::Logic::VcuInputs& inputs)
         printf(">bmsTemp%u:%.1f\n", i, bms.tempC[i]);
     }
 #else
-    printf("$BMS,%u,%.2f,%.2f,%u,%u", bms.isOk ? 1 : 0, bms.packVoltageV, bms.packCurrentA,
-           bms.protectionFlags, bms.fetStatus);
+    printf("$BMS,%u,%.2f,%.2f,%u,%u,%u", bms.isOk ? 1 : 0, bms.packVoltageV, bms.packCurrentA,
+           bms.socPercent, bms.protectionFlags, bms.fetStatus);
 
     // Temperature
     for (uint8_t i = 0; i < Shared::BMS_TEMP_COUNT; i++) {

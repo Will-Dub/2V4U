@@ -210,6 +210,7 @@ void UsbDashReceiver::parseBMSPacket(const QStringList &parts)
     m_pendingData.isBmsOk = (parts[BmsOk] == "1");
     m_pendingData.bmsVoltage = parts[BmsVoltage].toFloat();
     m_pendingData.bmsCurrent = parts[BmsCurrent].toFloat();
+    m_pendingData.bmsSocPercent = parts[BmsSocPercent].toInt();
     m_pendingData.bmsProtectionFlags = parts[BmsProtectionFlags].toInt();
     m_pendingData.bmsFetStatus = parts[BmsFetStatus].toInt();
 
