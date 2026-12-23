@@ -27,6 +27,7 @@ class FaultManager
     uint8_t getActive(Shared::FaultCode* out, uint8_t bufferSize) const;
     uint16_t getFaultFlags() const;
     uint16_t getFaultCount(Shared::FaultCode faultCode) const;
+    void raise(Shared::FaultCode faultCode, uint32_t currentMs);
 
     bool tryReset();
 

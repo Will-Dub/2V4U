@@ -90,6 +90,11 @@ void VcuController::transitionToState(VcuStateId nextStateId, const VcuInputs& i
     }
 }
 
+void VcuController::raiseFault(Shared::FaultCode faultCode, uint32_t currentMs)
+{
+    m_faultManager.raise(faultCode, currentMs);
+}
+
 void VcuController::run(const VcuInputs& inputs, VcuOutputs& outputs)
 {
     VcuStateId currentStateId = m_currentState->getId();

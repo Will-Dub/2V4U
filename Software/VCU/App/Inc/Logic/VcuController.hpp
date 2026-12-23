@@ -39,5 +39,6 @@ class VcuController
     bool getHasFault() const;
     bool getIsInReverse() const;
     bool getIsBrakeThrottleLatched() const;
+    void raiseFault(Shared::FaultCode faultCode, uint32_t currentMs);
 };
 } // namespace App::Logic

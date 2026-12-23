@@ -8,14 +8,11 @@ void FaultManager::update(const VcuInputs& inputs, VcuStateId stateId, uint32_t 
 {
     const uint32_t now = inputs.tickMs;
     const bool isInDrive = stateId == VcuStateId::DRIVE;
-    const bool isInPrecharge = stateId == VcuStateId::PRECHARGE;
     const bool isBmsOk = inputs.bms.isOk;
 
     // Vehicle
     evaluate(Shared::FAULT_CODE_ESTOP, inputs.pilot.isEStopPressed, now);
     evaluate(Shared::FAULT_CODE_THROTTLE_INVALID, !inputs.pilot.isThrottleValid, now);
-    evaluate(Shared::FAULT_CODE_PRECHARGE_TIMEOUT,
-             isInPrecharge && timeInStateMs >= Calibration::PRECHARGE_TIMEOUT_MS, now);
 
     // VESC
     evaluate(Shared::FAULT_CODE_VESC_LOST, isInDrive && !inputs.vesc.isOk, now);
@@ -40,6 +37,11 @@ void FaultManager::update(const VcuInputs& inputs, VcuStateId stateId, uint32_t 
     evaluate(Shared::FAULT_CODE_BMS_LOW_VOLTAGE,
              isBmsOk && inputs.bms.packVoltageV < Calibration::BMS_MIN_VOLTAGE_V, now);
     evaluate(Shared::FAULT_CODE_BMS_HIGH_TEMPERATURE, isBmsOk && isBmsTooHot(inputs.bms), now);
+}
+
+void FaultManager::raise(Shared::FaultCode faultCode, uint32_t currentMs)
+{
+    evaluate(faultCode, true, currentMs);
 }
 
 bool FaultManager::hasActive(Shared::FaultSeverity severity) const
