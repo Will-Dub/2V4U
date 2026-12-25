@@ -20,7 +20,9 @@ VcuStateId VcuStatePrecharge::update(const VcuInputs& inputs, VcuOutputs& output
     const uint32_t timeInStateMs = VcuState::getTimeInStateMs(inputs.tickMs);
 
     const bool readingsValid = inputs.bms.isOk && inputs.vesc.isOk;
-    const bool isCharged = readingsValid && inputs.vesc.inputVoltage > inputs.bms.packVoltageV * Calibration::PRECHARGE_DONE_RATIO;
+    const bool isCharged = readingsValid &&
+                           inputs.vesc.inputVoltage >
+                               inputs.bms.packVoltageV * Calibration::PRECHARGE_DONE_RATIO;
 
     if (isCharged)
         return VcuStateId::DRIVE;

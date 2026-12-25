@@ -25,7 +25,7 @@ VcuStateId VcuStateShutdown::update(const VcuInputs& inputs, VcuOutputs& outputs
 
     // Wait for vesc current to drop
     if (!m_isOpening) {
-        const bool timedOut = (inputs.tickMs - timeInStateMs) >= Calibration::SHUTDOWN_TIMEOUT_MS;
+        const bool timedOut = timeInStateMs >= Calibration::SHUTDOWN_TIMEOUT_MS;
         if (currentFlowing && !timedOut) {
             outputs.power.contactor = true;
             return VcuStateId::SAME;
@@ -49,7 +49,7 @@ VcuStateId VcuStateShutdown::update(const VcuInputs& inputs, VcuOutputs& outputs
 
     // Check if contactor timed out
     const bool vescStillPowered = inputs.bms.isOk && inputs.vesc.isOk &&
-        inputs.vesc.inputVoltage > inputs.bms.packVoltageV * 0.5f;
+                                  inputs.vesc.inputVoltage > inputs.bms.packVoltageV * 0.5f;
     if (vescStillPowered) {
         m_context->raiseFault(Shared::FAULT_CODE_CONTACTOR_STUCK, inputs.tickMs);
         return VcuStateId::FAULT;

@@ -147,7 +147,7 @@ static void applyOutputs(App::Logic::VcuOutputs& outputs, uint32_t currentTickMs
         vescDriver.sendAmpCommand(amps);
     }
 
-    buzzer.set(outputs.buzzer.mode, outputs.buzzer.beepMs, outputs.buzzer.pauseMs);
+    // buzzer.set(outputs.buzzer.mode, outputs.buzzer.beepMs, outputs.buzzer.pauseMs);
 }
 
 extern "C" void App_Init(volatile uint16_t* throttleDmaPtr)
