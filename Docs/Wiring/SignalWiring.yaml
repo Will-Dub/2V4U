@@ -91,10 +91,30 @@ connectors:
     type: Deutsch 2S (female)
     pinlabels: [CON_SW, PRE_SW]
 
+  KEY-SWITCH:
+    pincount: 2
+    type: Key switch
+    pinlabels: [IN, OUT]
+  RPI:
+    pincount: 4
+    type: Raspberry Pi 3B+
+    pins: [2, 6, 8, 10]
+    pinlabels: [5V, GND, TX, RX]
+  J-STR-A:
+    pincount: 6
+    type: Deutsch 6S (male)
+    pinlabels: [5V, GND, UART_RX, UART_TX, KEY, SPARE]
+    hide_disconnected_pins: true
+  J-STR-B:
+    pincount: 6
+    type: Deutsch 6P (female)
+    pinlabels: [5V, GND, UART_RX, UART_TX, KEY, SPARE]
+    hide_disconnected_pins: true
+
   VCU:
-    pincount: 14
+    pincount: 17
     type: VCU board
-    pinlabels: [5V, GND, THROTTLE_ADC, BMS_TX, BMS_RX, CAN_RX, CAN_TX, SW_DIRECTION, SW_START, LED_SW_START, SW_PUSH_EMERGENCY, SW_BRAKE, CON_SW, PRE_SW]
+    pinlabels: [5V, GND, THROTTLE_ADC, BMS_TX, BMS_RX, CAN_RX, CAN_TX, SW_DIRECTION, SW_START, LED_SW_START, SW_PUSH_EMERGENCY, SW_BRAKE, CON_SW, PRE_SW, RPI_RX, RPI_TX, SW_KEY]
 
 cables:
   W-SENSOR:
@@ -149,6 +169,16 @@ cables:
     length: 0.3
   W-CON-VCU:
     colors: [WH, BU]
+    length: 0.3
+
+  W-STR:
+    colors: [RD, GN, BU, WH, YE]
+    length: 0.3
+  W-STR-KEY-RPI:
+    colors: [RD]
+    length: 0.1
+  W-STR-VCU:
+    colors: [RD, GN, BU, WH, YE]
     length: 0.3
 
 connections:
@@ -215,3 +245,18 @@ connections:
     - J-CON-B: [1, 2]
     - W-CON-VCU: [1, 2]
     - VCU: [13, 14]
+
+  - - RPI: [2]
+    - W-STR-KEY-RPI: [1]
+    - KEY-SWITCH: [2]
+  - - KEY-SWITCH: [1, 2]
+    - W-STR: [1, 5]
+    - J-STR-A: [1, 5]
+  - - RPI: [6, 8, 10]
+    - W-STR: [2, 3, 4]
+    - J-STR-A: [2, 3, 4]
+  - - J-STR-A: [1, 2, 3, 4, 5]
+    - "-->"
+    - J-STR-B: [1, 2, 3, 4, 5]
+    - W-STR-VCU: [1, 2, 3, 4, 5]
+    - VCU: [1, 2, 15, 16, 17]

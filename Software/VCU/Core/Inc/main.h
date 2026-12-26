@@ -86,6 +86,12 @@ void Error_Handler(void);
 #define IMU_INT_EXTI_IRQn EXTI15_10_IRQn
 #define SPI2_IMU_NCS_Pin GPIO_PIN_12
 #define SPI2_IMU_NCS_GPIO_Port GPIOB
+#define SW_KEY_Pin GPIO_PIN_8
+#define SW_KEY_GPIO_Port GPIOA
+#define RPI_TX_Pin GPIO_PIN_9
+#define RPI_TX_GPIO_Port GPIOA
+#define RPI_RX_Pin GPIO_PIN_10
+#define RPI_RX_GPIO_Port GPIOA
 #define CAN_RX_Pin GPIO_PIN_11
 #define CAN_RX_GPIO_Port GPIOA
 #define CAN_TX_Pin GPIO_PIN_12

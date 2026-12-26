@@ -21,7 +21,6 @@
 #include "adc.h"
 #include "dma.h"
 #include "fdcan.h"
-#include "iwdg.h"
 #include "usart.h"
 #include "spi.h"
 #include "tim.h"
@@ -107,6 +106,7 @@ int main(void)
   MX_SPI2_Init();
   MX_TIM6_Init();
   MX_UART4_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
   #if CFG_WATCHDOG
     MX_IWDG_Init();

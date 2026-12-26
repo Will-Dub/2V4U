@@ -102,6 +102,12 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
   HAL_GPIO_Init(SPI2_IMU_NCS_GPIO_Port, &GPIO_InitStruct);
 
+  /*Configure GPIO pin : SW_KEY_Pin */
+  GPIO_InitStruct.Pin = SW_KEY_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLDOWN;
+  HAL_GPIO_Init(SW_KEY_GPIO_Port, &GPIO_InitStruct);
+
   /*Configure GPIO pin : LED_SW_START_Pin */
   GPIO_InitStruct.Pin = LED_SW_START_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;

@@ -78,3 +78,16 @@ Female on VCU, male on control
 | --- | --- | --- |
 | 1 | Contactor mosfet output | White |
 | 2 | Precharge mosfet output | Blue |
+
+## J-STR (6-pin): Wheel
+ 
+Female on VCU, male on wheel
+ 
+| Pin | Signal | Color |
+| --- | --- | --- |
+| 1 | 5V | Red |
+| 2 | Gnd | Green |
+| 3 | Uart RX | Blue |
+| 4 | Uart TX | White |
+| 5 | Power signal | Yellow |
+| 6 | Spare | |
