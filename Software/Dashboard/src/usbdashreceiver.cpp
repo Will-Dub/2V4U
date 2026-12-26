@@ -1,4 +1,5 @@
 #include "usbdashreceiver.h"
+#include <QFile>
 
 constexpr bool isSet(unsigned flags, int bit)
 {
@@ -33,7 +34,7 @@ void UsbDashReceiver::start(quint16 targetVid, quint16 targetPid)
 
 const DashData &UsbDashReceiver::dashData() const { return m_data; }
 
-bool UsbDashReceiver::isConnected() const { return m_serialPort->isOpen(); }
+bool UsbDashReceiver::isConnected() const { return m_serialPort->isOpen() && !m_isDataOld; }
 
 bool UsbDashReceiver::isDataOld() const
 {
@@ -74,6 +75,9 @@ void UsbDashReceiver::handleAutoreconnect()
         }
     }
 
+    if (foundPortName.isEmpty() && QFile::exists("/dev/serial0"))
+        foundPortName = "/dev/serial0";
+
     // Not found
     if (foundPortName.isEmpty())
     {
@@ -103,11 +107,12 @@ void UsbDashReceiver::handleAutoreconnect()
 
 void UsbDashReceiver::publish()
 {
-    const bool fresh = m_sinceLastPacket.isValid() && !m_sinceLastPacket.hasExpired(DATA_LIFESPAN_MS);
-    if (fresh != m_isDataOld)
+    const bool isOld = !m_sinceLastPacket.isValid() || m_sinceLastPacket.hasExpired(DATA_LIFESPAN_MS);
+    if (isOld != m_isDataOld)
     {
-        m_isDataOld = fresh;
+        m_isDataOld = isOld;
         emit dataOldChanged();
+        emit connectionStatusChanged();
     }
 
     if (!m_newDataFlag)

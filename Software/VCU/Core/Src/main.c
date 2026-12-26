@@ -31,6 +31,7 @@
 #include "App.h"
 #include "BuildConfig.h"
 #include <stdio.h>
+#include "iwdg.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -64,8 +65,16 @@ void SystemClock_Config(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 // Printf redirected to this
+// Printf goes to the USB (LPUART1) and the RPi (USART1)
 int _write(int file, char *ptr, int len) {
-    HAL_UART_Transmit(&hlpuart1, (uint8_t *)ptr, len, HAL_MAX_DELAY);
+    for (int i = 0; i < len; i++) {
+        while (!__HAL_UART_GET_FLAG(&hlpuart1, UART_FLAG_TXE)) {}
+        while (!__HAL_UART_GET_FLAG(&huart1, UART_FLAG_TXE)) {}
+
+        hlpuart1.Instance->TDR = (uint8_t)ptr[i];
+        huart1.Instance->TDR = (uint8_t)ptr[i];
+    }
+
     return len;
 }
 /* USER CODE END 0 */

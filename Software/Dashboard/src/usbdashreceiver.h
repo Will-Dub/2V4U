@@ -216,7 +216,7 @@ private:
     DashData m_pendingData{};
     DashData m_data{};
     bool m_newDataFlag = false;
-    bool m_isDataOld = false;
+    bool m_isDataOld = true;
 
     quint16 m_targetVid = 0;
     quint16 m_targetPid = 0;
