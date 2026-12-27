@@ -7,6 +7,9 @@ int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
 
+    app.setOrganizationName("2V4U");
+    app.setApplicationName("Dashboard");
+
     QQuickStyle::setStyle("Basic");
 
     QQmlApplicationEngine engine;

@@ -16,33 +16,48 @@ qt_add_executable(appDashboard
     assets.qrc
 )
 
-set_source_files_properties(qml/AppTheme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(
+    qml/data/AppTheme.qml
+    qml/data/Kart.qml
+    qml/data/LogStore.qml
+    qml/data/SprintTimer.qml
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE
+)
 
 qt_add_qml_module(appDashboard
     URI Dashboard
     VERSION 1.0
     QML_FILES
+        qml/AppDrawer.qml
+        qml/BottomBar.qml
+        qml/Cluster.qml
+        qml/FaultSheet.qml
         qml/Main.qml
-        qml/HomePage.qml
-        qml/DebugPage.qml
-        qml/AppTheme.qml
-        qml/PageElement.qml
-        QML_FILES qml/LogPage.qml
-        QML_FILES qml/SpeedGauge.qml
-        QML_FILES qml/RpmGauge.qml
-        QML_FILES qml/BMSPage.qml
-        QML_FILES qml/CustomButton.qml
-        QML_FILES qml/StatusBadge.qml
-        QML_FILES qml/StatCard.qml
-        QML_FILES qml/TempBar.qml
-        QML_FILES qml/CellBar.qml
-        QML_FILES qml/CellStat.qml
-        QML_FILES qml/QuickStat.qml
-        QML_FILES qml/SensorRow.qml
-        QML_FILES qml/SysBar.qml
-        QML_FILES qml/DigitalIndicator.qml
-        QML_FILES qml/InfoBlock.qml
-        QML_FILES qml/TopBar.qml
+        qml/StatusBar.qml
+        qml/apps/BatteryApp.qml
+        qml/apps/LogApp.qml
+        qml/apps/SettingsApp.qml
+        qml/apps/SprintApp.qml
+        qml/apps/SystemApp.qml
+        qml/apps/TripApp.qml
+        qml/cards/KartCard.qml
+        qml/cards/PowerCard.qml
+        qml/cards/TripCard.qml
+        qml/components/AppFrame.qml
+        qml/components/ArcGauge.qml
+        qml/components/Icon.qml
+        qml/components/KartView.qml
+        qml/components/PushButton.qml
+        qml/components/SegBar.qml
+        qml/components/Slant.qml
+        qml/components/SpeedDial.qml
+        qml/components/Stat.qml
+        qml/components/Txt.qml
+        qml/data/AppTheme.qml
+        qml/data/DemoDrive.qml
+        qml/data/Kart.qml
+        qml/data/LogStore.qml
+        qml/data/SprintTimer.qml
 )
 
 target_include_directories(appDashboard PRIVATE

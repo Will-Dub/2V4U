@@ -8,9 +8,9 @@ constexpr bool isSet(unsigned flags, int bit)
 
 UsbDashReceiver::UsbDashReceiver(QObject *parent)
     : QObject{parent},
-      m_serialPort(new QSerialPort(this)),
-      m_reconnectTimer(new QTimer(this)),
-      m_publishTimer(new QTimer(this))
+    m_serialPort(new QSerialPort(this)),
+    m_reconnectTimer(new QTimer(this)),
+    m_publishTimer(new QTimer(this))
 {
     m_serialPort = new QSerialPort(this);
     m_reconnectTimer = new QTimer(this);
@@ -75,8 +75,8 @@ void UsbDashReceiver::handleAutoreconnect()
         }
     }
 
-    if (foundPortName.isEmpty() && QFile::exists("/dev/serial0"))
-        foundPortName = "/dev/serial0";
+    if (foundPortName.isEmpty() && QFile::exists("/dev/ttyAMA0"))
+        foundPortName = "/dev/ttyAMA0";
 
     // Not found
     if (foundPortName.isEmpty())

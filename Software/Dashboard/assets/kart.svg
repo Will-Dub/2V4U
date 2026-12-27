@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190" height="290" viewBox="0 0 190 290" fill="none">
+  <!-- Axles -->
+  <path stroke="#6B7178" stroke-width="4" d="M26 52H164M26 236H164"/>
+  <!-- Frame -->
+  <path stroke="#A8ADB3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M68 8H122L132 62L144 104V262H46V104L58 62ZM58 62H132"/>
+  <!-- Seat -->
+  <path fill="#17191C" stroke="#6B7178" stroke-width="2" d="M72 136Q95 126 118 136V196Q118 212 95 212Q72 212 72 196Z"/>
+  <!-- Steering -->
+  <path stroke="#fff" stroke-width="4" d="M95 88V52"/>
+  <ellipse cx="95" cy="98" rx="18" ry="9" stroke="#fff" stroke-width="4"/>
+  <!-- Wheels -->
+  <g fill="#1A1C1F" stroke="#6B7178" stroke-width="1.5">
+    <rect x="2" y="26" width="26" height="52" rx="5"/>
+    <rect x="162" y="26" width="26" height="52" rx="5"/>
+    <rect x="1" y="208" width="32" height="58" rx="5"/>
+    <rect x="157" y="208" width="32" height="58" rx="5"/>
+  </g>
+  <path stroke="#2C3034" stroke-width="2" d="M6 34.0h18 M6 43.0h18 M6 52.0h18 M6 61.0h18 M6 70.0h18 M166 34.0h18 M166 43.0h18 M166 52.0h18 M166 61.0h18 M166 70.0h18 M4 216.0h24 M4 226.5h24 M4 237.0h24 M4 247.5h24 M4 258.0h24 M162 216.0h24 M162 226.5h24 M162 237.0h24 M162 247.5h24 M162 258.0h24"/>
+</svg>

@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram id="CXWd5arhFevtDgLfgVb9" name="Page-1">
-        <mxGraphModel dx="2139" dy="1140" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+        <mxGraphModel dx="1076" dy="162" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -294,7 +294,7 @@
                 <mxCell id="aVOVYdHxZhb4vvGcx6VD-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;&lt;span style=&quot;font-size: 21px;&quot;&gt;Inputs&lt;/span&gt;&lt;/div&gt;&lt;div&gt;Throttle, brake, switch, IMU, ...&lt;/div&gt;" vertex="1">
                     <mxGeometry height="60" width="120" x="520" y="469" as="geometry"/>
                 </mxCell>
-                <mxCell id="aVOVYdHxZhb4vvGcx6VD-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;&lt;span style=&quot;font-size: 21px;&quot;&gt;Dashboard&lt;/span&gt;&lt;/div&gt;&lt;div&gt;RPi 3B+&lt;/div&gt;" vertex="1">
+                <mxCell id="aVOVYdHxZhb4vvGcx6VD-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;&lt;span style=&quot;font-size: 21px;&quot;&gt;Dashboard&lt;/span&gt;&lt;/div&gt;&lt;div&gt;RPi 5&lt;/div&gt;" vertex="1">
                     <mxGeometry height="60" width="120" x="520" y="577.5" as="geometry"/>
                 </mxCell>
                 <mxCell id="aVOVYdHxZhb4vvGcx6VD-4" edge="1" parent="1" source="ygH63aKoF2fUWu5eHLnh-9" style="endArrow=none;html=1;exitX=1;exitY=0.75;exitDx=0;exitDy=0;strokeColor=#0000FF;strokeWidth=2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="aVOVYdHxZhb4vvGcx6VD-3" value="">
