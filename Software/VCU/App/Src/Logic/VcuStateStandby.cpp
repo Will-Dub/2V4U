@@ -1,16 +1,25 @@
 #include "VcuStateStandby.hpp"
 
+#include "Calibration.hpp"
+
 using namespace App::Logic;
 
 void VcuStateStandby::onEnter(const VcuInputs& inputs)
 {
     m_logger.debugf("OnEnter: Standby");
+    m_canStart = false;
+    m_releasedSinceMs = inputs.tickMs;
 }
 
 VcuStateId VcuStateStandby::update(const VcuInputs& inputs, VcuOutputs& outputs)
 {
     if (inputs.pilot.isStartPressed) {
-        return VcuStateId::PRECHARGE;
+        if (m_canStart)
+            return VcuStateId::PRECHARGE;
+
+        m_releasedSinceMs = inputs.tickMs;
+    } else if ((inputs.tickMs - m_releasedSinceMs) >= Calibration::START_CAN_START_TIME_MS) {
+        m_canStart = true;
     }
 
     return VcuStateId::SAME;

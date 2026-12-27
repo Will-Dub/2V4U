@@ -10,7 +10,8 @@ class VcuControllerTest : public ::testing::Test
 {
   protected:
     FakeLogger logger;
-    VcuController vcu{logger};
+    FaultManager faultManager{logger};
+    VcuController vcu{logger, faultManager};
     VcuInputs in{};
     VcuOutputs out{};
 
@@ -21,6 +22,7 @@ class VcuControllerTest : public ::testing::Test
         in.pilot.isForwardDirection = true;
         in.vesc.isOk = true;
         in.bms.isOk = true;
+        in.bms.packVoltageV = 50.0f;
         vcu.init(in);
     }
 
@@ -29,6 +31,19 @@ class VcuControllerTest : public ::testing::Test
         in.tickMs += dtMs;
         out = VcuOutputs{};
         vcu.run(in, out);
+    }
+
+    void runFor(uint32_t ms)
+    {
+        for (uint32_t t = 0; t < ms; t += 10)
+            tick();
+    }
+
+    // Leave start released long enough for the kart to accept it
+    void armStart()
+    {
+        in.pilot.isStartPressed = false;
+        runFor(Calibration::START_CAN_START_TIME_MS + 20);
     }
 
     void holdThrottle(float throttle, int ticks = 150)
@@ -45,7 +60,7 @@ class VcuControllerTest : public ::testing::Test
 
     void goToDrive()
     {
-        tick();
+        armStart();
         in.pilot.isStartPressed = true;
         tick();
         in.vesc.inputVoltage = 50.0f;
@@ -54,7 +69,6 @@ class VcuControllerTest : public ::testing::Test
     }
 };
 
-// ---- Startup sequence
 TEST_F(VcuControllerTest, GivenJustInitialized_WhenNoTickYet_ThenStateIsInit)
 {
     EXPECT_EQ(state(), VcuStateId::INIT);
@@ -68,10 +82,19 @@ TEST_F(VcuControllerTest, GivenInitState_WhenFirstTick_ThenMovesToStandby)
 
 TEST_F(VcuControllerTest, GivenStandby_WhenStartPressed_ThenMovesToPrecharge)
 {
-    tick();
+    armStart();
     in.pilot.isStartPressed = true;
     tick();
     EXPECT_EQ(state(), VcuStateId::PRECHARGE);
+}
+
+TEST_F(VcuControllerTest, GivenStartOnAtBoot_WhenRunning_ThenStaysInStandby)
+{
+    in.pilot.isStartPressed = true;
+    runFor(2000);
+    EXPECT_EQ(state(), VcuStateId::STANDBY);
+    EXPECT_FALSE(out.power.prechargeRelay);
+    EXPECT_FALSE(out.power.contactor);
 }
 
 TEST_F(VcuControllerTest, GivenPrecharge_WhenBusVoltageReached_ThenEntersDrive)
@@ -87,7 +110,6 @@ TEST_F(VcuControllerTest, GivenDriveState_WhenTick_ThenMotorEnabled)
     EXPECT_TRUE(out.vesc.isMotorEnabled);
 }
 
-// ---- Safety: E-stop, throttle, VESC
 TEST_F(VcuControllerTest, GivenStandby_WhenEStopPressed_ThenGoesToFault)
 {
     tick();
@@ -120,20 +142,43 @@ TEST_F(VcuControllerTest, GivenFault_WhenEStopReleased_ThenStaysInFault)
     EXPECT_EQ(state(), VcuStateId::FAULT);
 }
 
-TEST_F(VcuControllerTest, GivenStandby_WhenThrottleBecomesInvalid_ThenGoesToFault)
+TEST_F(VcuControllerTest, GivenStandby_WhenThrottleInvalid_ThenShutdownThenFault)
 {
     tick();
     in.pilot.isThrottleValid = false;
-    tick();
+    runFor(200);
+    EXPECT_EQ(state(), VcuStateId::SHUTDOWN);
+    runFor(Calibration::SHUTDOWN_OPEN_TIME_MS);
     EXPECT_EQ(state(), VcuStateId::FAULT);
 }
 
-TEST_F(VcuControllerTest, GivenDrive_WhenVescNotOk_ThenGoesToFault)
+TEST_F(VcuControllerTest, GivenDrive_WhenVescLost_ThenShutdownThenFault)
 {
     goToDrive();
     in.vesc.isOk = false;
-    tick(300);
+    runFor(400);
+    EXPECT_EQ(state(), VcuStateId::DRIVE);
+    runFor(200);
+    EXPECT_EQ(state(), VcuStateId::SHUTDOWN);
+    EXPECT_FALSE(out.power.contactor);
+    runFor(Calibration::SHUTDOWN_OPEN_TIME_MS);
     EXPECT_EQ(state(), VcuStateId::FAULT);
+}
+
+TEST_F(VcuControllerTest, GivenDrive_WhenBusVoltageLow_ThenGoesToShutdown)
+{
+    goToDrive();
+    in.vesc.inputVoltage = Calibration::VESC_MIN_VOLTAGE_V - 0.1f;
+    runFor(1200);
+    EXPECT_EQ(state(), VcuStateId::SHUTDOWN);
+}
+
+TEST_F(VcuControllerTest, GivenDrive_WhenBmsProtection_ThenGoesToShutdown)
+{
+    goToDrive();
+    in.bms.protectionFlags = 1;
+    tick();
+    EXPECT_EQ(state(), VcuStateId::SHUTDOWN);
 }
 
 TEST_F(VcuControllerTest, GivenStandby_WhenVescNotOk_ThenStaysInStandby)
@@ -144,12 +189,14 @@ TEST_F(VcuControllerTest, GivenStandby_WhenVescNotOk_ThenStaysInStandby)
     EXPECT_EQ(state(), VcuStateId::STANDBY);
 }
 
-TEST_F(VcuControllerTest, GivenDrive_WhenBmsNotOk_ThenGoesToFault)
+TEST_F(VcuControllerTest, GivenDrive_WhenBmsLost_ThenWarningAndStaysInDrive)
 {
     goToDrive();
     in.bms.isOk = false;
-    tick();
-    EXPECT_EQ(state(), VcuStateId::FAULT);
+    runFor(1500);
+    EXPECT_EQ(state(), VcuStateId::DRIVE);
+    EXPECT_TRUE(faultManager.hasActive(Shared::SEVERITY_WARNING));
+    EXPECT_FALSE(faultManager.hasActive(Shared::SEVERITY_FAULT));
 }
 
 TEST_F(VcuControllerTest, GivenStandby_WhenBmsNotOk_ThenStaysInStandby)
@@ -167,21 +214,19 @@ TEST_F(VcuControllerTest, GivenDrive_WhenBmsOkAndVescOk_ThenStaysInDrive)
     EXPECT_EQ(state(), VcuStateId::DRIVE);
 }
 
-TEST_F(VcuControllerTest, GivenDriveWithThrottle_WhenBmsNotOk_ThenCurrentZeroAndContactorOpen)
+TEST_F(VcuControllerTest, GivenDriveWithThrottle_WhenThrottleInvalid_ThenCurrentZero)
 {
     goToDrive();
     in.pilot.throttleRatio = 0.5f;
     tick();
 
-    in.bms.isOk = false;
-    tick();
+    in.pilot.isThrottleValid = false;
+    runFor(200);
 
-    EXPECT_EQ(state(), VcuStateId::FAULT);
+    EXPECT_EQ(state(), VcuStateId::SHUTDOWN);
     EXPECT_FLOAT_EQ(out.vesc.targetAmp, 0.0f);
-    EXPECT_FALSE(out.power.contactor);
 }
 
-// ---- Throttle and brake latch
 TEST_F(VcuControllerTest, GivenDrive_WhenFullThrottleHeld_ThenCurrentReachesMax)
 {
     goToDrive();
@@ -222,9 +267,10 @@ TEST_F(VcuControllerTest,
     EXPECT_TRUE(out.power.contactor);
 
     in.vesc.isOk = false;
-    tick(300);
-    EXPECT_EQ(state(), VcuStateId::STANDBY);
+    tick();
     EXPECT_FALSE(out.power.contactor);
+    runFor(Calibration::SHUTDOWN_OPEN_TIME_MS);
+    EXPECT_EQ(state(), VcuStateId::STANDBY);
 }
 
 TEST_F(VcuControllerTest, GivenDrive_WhenBrakeAndThrottleTogether_ThenCurrentZero)
@@ -256,31 +302,19 @@ TEST_F(VcuControllerTest, GivenThrottleHeldSincePowerOn_WhenEnteringDrive_ThenCu
     EXPECT_FLOAT_EQ(out.vesc.targetAmp, 0.0f);
 }
 
-// ---- Reverse
-TEST_F(VcuControllerTest, GivenStoppedWithBrake_WhenDirectionSwitchedBackward_ThenReverseSelected)
+TEST_F(VcuControllerTest, GivenStopped_WhenDirectionSwitchedBackward_ThenReverseSelected)
 {
     tick();
     in.vesc.rpm = 0.0f;
-    in.pilot.isBrakePressed = true;
     in.pilot.isForwardDirection = false;
     tick();
     EXPECT_TRUE(vcu.getIsInReverse());
 }
 
-TEST_F(VcuControllerTest, GivenNoBrake_WhenDirectionSwitchedBackward_ThenReverseNotSelected)
-{
-    tick();
-    in.pilot.isForwardDirection = false;
-    tick();
-    EXPECT_FALSE(vcu.getIsInReverse());
-}
-
-TEST_F(VcuControllerTest,
-       GivenVehicleMoving_WhenDirectionSwitchedBackwardWithBrake_ThenReverseNotSelected)
+TEST_F(VcuControllerTest, GivenVehicleMoving_WhenDirectionSwitchedBackward_ThenReverseNotSelected)
 {
     tick();
     in.vesc.rpm = 500.0f;
-    in.pilot.isBrakePressed = true;
     in.pilot.isForwardDirection = false;
     tick();
     EXPECT_FALSE(vcu.getIsInReverse());
@@ -304,7 +338,6 @@ TEST_F(VcuControllerTest, GivenReverseSelectedInDrive_WhenThrottlePressed_ThenCu
     EXPECT_GE(out.vesc.targetAmp, -Calibration::MAX_AMPS * 0.5f);
 }
 
-// ---- Full scenario
 TEST_F(
     VcuControllerTest,
     GivenDriveAtStandstill_WhenStartReleasedAndVescPowersOff_ThenShutdownThenStandbyWithContactorOpen)
@@ -316,7 +349,8 @@ TEST_F(
     EXPECT_EQ(state(), VcuStateId::SHUTDOWN);
 
     in.vesc.isOk = false;
-    tick(300);
-    EXPECT_EQ(state(), VcuStateId::STANDBY);
+    tick();
     EXPECT_FALSE(out.power.contactor);
+    runFor(Calibration::SHUTDOWN_OPEN_TIME_MS);
+    EXPECT_EQ(state(), VcuStateId::STANDBY);
 }

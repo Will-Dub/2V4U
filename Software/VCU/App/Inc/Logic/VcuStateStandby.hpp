@@ -12,6 +12,10 @@ class VcuStateStandby : public VcuState
 
   protected:
     void onEnter(const VcuInputs& inputs) override;
+
+  private:
+    bool m_canStart = false;
+    uint32_t m_releasedSinceMs = 0;
 };
 
 } // namespace App::Logic

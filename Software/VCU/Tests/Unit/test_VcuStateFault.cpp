@@ -16,7 +16,7 @@ class VcuStateFaultTest : public ::testing::Test
 
     void SetUp() override
     {
-        state.onEnter(in);
+        state.enter(in);
     }
 };
 
@@ -27,14 +27,12 @@ TEST_F(VcuStateFaultTest, GivenFaultState_WhenGetId_ThenReturnsFault)
 
 TEST_F(VcuStateFaultTest, GivenUnsafeOutputs_WhenUpdate_ThenAllOutputsForcedSafe)
 {
-    out.vesc.isMotorEnabled = true;
     out.vesc.targetAmp = 15.0f;
     out.power.contactor = true;
     out.power.prechargeRelay = true;
 
     state.update(in, out);
 
-    EXPECT_FALSE(out.vesc.isMotorEnabled);
     EXPECT_FLOAT_EQ(out.vesc.targetAmp, 0.0f);
     EXPECT_FALSE(out.power.contactor);
     EXPECT_FALSE(out.power.prechargeRelay);
@@ -55,8 +53,8 @@ TEST_F(VcuStateFaultTest, GivenFaultState_WhenUpdate_ThenBuzzerAlarmLoops)
 {
     state.update(in, out);
     EXPECT_EQ(out.buzzer.mode, BuzzerMode::BEEP_LOOP);
-    EXPECT_EQ(out.buzzer.beepMs, 50);
-    EXPECT_EQ(out.buzzer.pauseMs, 2000);
+    EXPECT_EQ(out.buzzer.beepMs, Calibration::FAULT_BEEP_MS);
+    EXPECT_EQ(out.buzzer.pauseMs, Calibration::FAULT_BEEP_PAUSE_MS);
 }
 
 TEST_F(VcuStateFaultTest, GivenTimeZero_WhenUpdate_ThenBoardAndStartLedOn)

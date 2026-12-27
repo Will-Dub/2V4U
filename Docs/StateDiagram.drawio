@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram id="C5RBs43oDa-KdzZeNtuy" name="Page-1">
-        <mxGraphModel dx="1301" dy="419" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+        <mxGraphModel dx="1278" dy="282" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
             <root>
                 <mxCell id="WIyWlLk6GJQsqaUBKTNV-0"/>
                 <mxCell id="WIyWlLk6GJQsqaUBKTNV-1" parent="WIyWlLk6GJQsqaUBKTNV-0"/>
@@ -75,7 +75,7 @@
                         <mxPoint x="200" y="470" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="va8JoiM11q7x9EYEJBWT-15" connectable="0" parent="va8JoiM11q7x9EYEJBWT-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="VESC Voltage&lt;div&gt;above 46V&lt;/div&gt;" vertex="1">
+                <mxCell id="va8JoiM11q7x9EYEJBWT-15" connectable="0" parent="va8JoiM11q7x9EYEJBWT-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="VESC Voltage&lt;div&gt;above 90%&lt;/div&gt;" vertex="1">
                     <mxGeometry relative="1" x="0.0247" y="1" as="geometry">
                         <mxPoint x="44" y="9" as="offset"/>
                     </mxGeometry>
@@ -91,7 +91,7 @@
                         <mxPoint x="670" y="520" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="va8JoiM11q7x9EYEJBWT-20" connectable="0" parent="va8JoiM11q7x9EYEJBWT-19" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Start off and&lt;div&gt;motor stopped&lt;/div&gt;" vertex="1">
+                <mxCell id="va8JoiM11q7x9EYEJBWT-20" connectable="0" parent="va8JoiM11q7x9EYEJBWT-19" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Start off" vertex="1">
                     <mxGeometry relative="1" x="0.0149" y="1" as="geometry">
                         <mxPoint x="44" as="offset"/>
                     </mxGeometry>

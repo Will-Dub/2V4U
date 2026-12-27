@@ -9,7 +9,8 @@ class VcuStateDriveTest : public ::testing::Test
 {
   protected:
     FakeLogger logger;
-    VcuController controller{logger};
+    FaultManager faultManager{logger};
+    VcuController controller{logger, faultManager};
     VcuStateDrive state{&controller, logger};
     VcuInputs in{};
     VcuOutputs out{};
@@ -33,18 +34,6 @@ TEST_F(VcuStateDriveTest, GivenHealthyBus_WhenUpdate_ThenContactorClosedAndPrech
     EXPECT_FALSE(out.power.prechargeRelay);
 }
 
-TEST_F(VcuStateDriveTest, GivenBusVoltageBelow35V_WhenUpdate_ThenGoesToFault)
-{
-    in.vesc.inputVoltage = 34.9f;
-    EXPECT_EQ(state.update(in, out), VcuStateId::FAULT);
-}
-
-TEST_F(VcuStateDriveTest, GivenBusVoltageExactly35V_WhenUpdate_ThenStateSame)
-{
-    in.vesc.inputVoltage = 35.0f;
-    EXPECT_EQ(state.update(in, out), VcuStateId::SAME);
-}
-
 TEST_F(VcuStateDriveTest, GivenStartReleasedAtStandstill_WhenUpdate_ThenGoesToShutdown)
 {
     in.pilot.isStartPressed = false;
@@ -52,9 +41,9 @@ TEST_F(VcuStateDriveTest, GivenStartReleasedAtStandstill_WhenUpdate_ThenGoesToSh
     EXPECT_EQ(state.update(in, out), VcuStateId::SHUTDOWN);
 }
 
-TEST_F(VcuStateDriveTest, GivenStartReleasedWhileMoving_WhenUpdate_ThenStateSame)
+TEST_F(VcuStateDriveTest, GivenStartReleasedWhileMoving_WhenUpdate_ThenGoesToShutdown)
 {
     in.pilot.isStartPressed = false;
     in.vesc.rpm = 500.0f;
-    EXPECT_EQ(state.update(in, out), VcuStateId::SAME);
+    EXPECT_EQ(state.update(in, out), VcuStateId::SHUTDOWN);
 }

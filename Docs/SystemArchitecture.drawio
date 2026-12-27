@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram id="CXWd5arhFevtDgLfgVb9" name="Page-1">
-        <mxGraphModel dx="1076" dy="162" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+        <mxGraphModel dx="1593" dy="487" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -286,7 +286,7 @@
                         <mxPoint x="-9" y="-8" as="offset"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="sgLQz-TaWa1Tu6jWQtcT-1" connectable="0" parent="tfsV_yrAkUk0XuEga2j4-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="USB" vertex="1">
+                <mxCell id="sgLQz-TaWa1Tu6jWQtcT-1" connectable="0" parent="tfsV_yrAkUk0XuEga2j4-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="UART" vertex="1">
                     <mxGeometry relative="1" x="0.8764" y="-2" as="geometry">
                         <mxPoint x="261" y="420" as="offset"/>
                     </mxGeometry>
@@ -305,6 +305,24 @@
                         </Array>
                         <mxPoint x="460" y="590" as="sourcePoint"/>
                         <mxPoint x="560" y="590" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="fpQbwPvXNfWUBDP-zKa5-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;scrollbar-color: rgba(168, 169, 170, 0.52) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;scrollbar-color: rgba(168, 169, 170, 0.52) rgb(18, 19, 20); font-size: 21px;&quot;&gt;Screen&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;scrollbar-color: rgba(168, 169, 170, 0.52) rgb(18, 19, 20);&quot;&gt;5 inch&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="120" x="520" y="680" as="geometry"/>
+                </mxCell>
+                <mxCell id="fpQbwPvXNfWUBDP-zKa5-2" edge="1" parent="1" source="aVOVYdHxZhb4vvGcx6VD-3" style="endArrow=none;html=1;strokeColor=#0000FF;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="fpQbwPvXNfWUBDP-zKa5-1" value="">
+                    <mxGeometry height="50" relative="1" width="50" x="0.3255" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="580" y="660"/>
+                            <mxPoint x="580" y="670"/>
+                        </Array>
+                        <mxPoint x="690" y="650" as="sourcePoint"/>
+                        <mxPoint x="800" y="720" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="fpQbwPvXNfWUBDP-zKa5-3" connectable="0" parent="fpQbwPvXNfWUBDP-zKa5-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="DSI" vertex="1">
+                    <mxGeometry relative="1" x="0.1529" y="5" as="geometry">
+                        <mxPoint x="5" y="-2" as="offset"/>
                     </mxGeometry>
                 </mxCell>
             </root>

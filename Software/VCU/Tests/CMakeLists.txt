@@ -22,10 +22,12 @@ add_executable(vcu_tests
     Integration/test_VcuController.cpp)
 
 target_include_directories(vcu_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Shared
     ${ROOT}/App/Inc/Logic
     ${CMAKE_SOURCE_DIR}/Fakes)
 
 target_link_libraries(vcu_tests GTest::gtest_main)
 
+enable_testing()
 include(GoogleTest)
 gtest_discover_tests(vcu_tests)

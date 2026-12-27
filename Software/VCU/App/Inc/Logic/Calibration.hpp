@@ -22,6 +22,8 @@ constexpr float RISE_RATE_PER_S = 1.5f;
 constexpr float REVERSE_RISE_RATE_PER_S = 1.0f;
 constexpr float FALL_RATE_PER_S = 4.0f;
 
+constexpr uint32_t START_CAN_START_TIME_MS = 100;
+
 // Shutdown
 constexpr float SHUTDOWN_CURRENT_A = 1.0f;
 
