@@ -99,7 +99,7 @@ static void gatherInputs(App::Logic::VcuInputs& inputs, uint32_t currentTickMs)
     inputs.pilot.isForwardDirection = forwardButton.isPressed();
     inputs.pilot.isKeyOn = keyButton.isPressed();
     inputs.pilot.isStartPressed = startButton.isPressed();
-    inputs.pilot.isStartRisingEdge = keyButton.isPressed();
+    inputs.pilot.isStartRisingEdge = startButton.isPressed();
 
     // Throttle
     throttleSensor.update();
