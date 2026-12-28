@@ -8,9 +8,9 @@ constexpr bool isSet(unsigned flags, int bit)
 
 UsbDashReceiver::UsbDashReceiver(QObject *parent)
     : QObject{parent},
-    m_serialPort(new QSerialPort(this)),
-    m_reconnectTimer(new QTimer(this)),
-    m_publishTimer(new QTimer(this))
+      m_serialPort(new QSerialPort(this)),
+      m_reconnectTimer(new QTimer(this)),
+      m_publishTimer(new QTimer(this))
 {
     m_serialPort = new QSerialPort(this);
     m_reconnectTimer = new QTimer(this);
@@ -164,7 +164,8 @@ void UsbDashReceiver::parseVcuPacket(const QStringList &parts)
     m_pendingData.vcuFaultFlags = parts[VcuFaultFlags].toInt();
 
     m_pendingData.activeFaults.clear();
-    for (int i = 1; i < Shared::FAULT_CODE_LENGTH; i++) {
+    for (int i = 1; i < Shared::FAULT_CODE_LENGTH; i++)
+    {
         if (!(m_pendingData.vcuFaultFlags & (1 << i)))
             continue;
 
@@ -197,6 +198,7 @@ void UsbDashReceiver::parseVcuPacket(const QStringList &parts)
     m_pendingData.isEStopPressed = isSet(in, InEStop);
     m_pendingData.isForwardDirection = isSet(in, InForward);
     m_pendingData.isThrottleValid = isSet(in, InThrottleValid);
+    m_pendingData.isKeyOn = isSet(in, InKeyOn);
 
     const unsigned out = parts[VcuOutputFlags].toUInt();
     m_pendingData.isMotorEnabled = isSet(out, OutMotor);
@@ -277,6 +279,8 @@ QString UsbDashReceiver::stateToString(uint8_t stateId)
         return "FAULT";
     case 5:
         return "SHUTDOWN";
+    case 6:
+        return "SLEEP";
     default:
         return "UNKNOWN";
     }

@@ -110,6 +110,14 @@ bool FaultManager::tryReset()
     return true;
 }
 
+void FaultManager::clear()
+{
+    for (FaultState& state : m_faultStates) {
+        state.isActive = false;
+        state.isPending = false;
+    }
+}
+
 void FaultManager::evaluate(Shared::FaultCode faultCode, bool condition, uint32_t currentMs)
 {
     FaultState& state = m_faultStates[faultCode];

@@ -116,6 +116,8 @@ Item {
             return "Opening the contactor";
         case "FAULT":
             return "Motor off";
+        case "SLEEP":
+            return "Key off";
         default:
             return "";
         }

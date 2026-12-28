@@ -9,7 +9,7 @@ using namespace App::Logic;
 VcuController::VcuController(ILogger& logger, FaultManager& faultManager)
     : m_faultManager(faultManager), m_logger(logger), m_stateStandby(this, logger),
       m_statePrecharge(this, logger), m_stateDrive(this, logger), m_stateFault(this, logger),
-      m_stateShutdown(this, logger), m_stateInit(this, logger)
+      m_stateShutdown(this, logger), m_stateInit(this, logger), m_stateSleep(this, logger)
 {
     m_currentState = &m_stateInit;
 }
@@ -71,6 +71,8 @@ VcuState* VcuController::getStateInstance(VcuStateId id)
             return m_currentState;
         case VcuStateId::SHUTDOWN:
             return &m_stateShutdown;
+        case VcuStateId::SLEEP:
+            return &m_stateSleep;
         default:
             return nullptr;
     }
@@ -95,19 +97,29 @@ void VcuController::raiseFault(Shared::FaultCode faultCode, uint32_t currentMs)
     m_faultManager.raise(faultCode, currentMs);
 }
 
-void VcuController::run(const VcuInputs& inputs, VcuOutputs& outputs)
+void VcuController::clearFaults()
 {
-    VcuStateId currentStateId = m_currentState->getId();
+    m_faultManager.clear();
+}
+
+void VcuController::handleFaults(const VcuInputs& inputs)
+{
+    const VcuStateId currentStateId = m_currentState->getId();
     m_faultManager.update(inputs, currentStateId, m_currentState->getTimeInStateMs(inputs.tickMs));
 
-    if (m_faultManager.hasActive(Shared::SEVERITY_FAULT)) {
-        if (m_faultManager.hasActiveImmediateFault()) {
-            if (currentStateId != VcuStateId::FAULT)
-                enterFault(inputs);
-        } else if (currentStateId != VcuStateId::FAULT && currentStateId != VcuStateId::SHUTDOWN) {
-            enterShutdown(inputs);
-        }
-    }
+    if (!m_faultManager.hasActive(Shared::SEVERITY_FAULT) || currentStateId == VcuStateId::FAULT)
+        return;
+
+    if (m_faultManager.hasActiveImmediateFault())
+        enterFault(inputs);
+    else if (currentStateId != VcuStateId::SHUTDOWN)
+        enterShutdown(inputs);
+}
+
+void VcuController::run(const VcuInputs& inputs, VcuOutputs& outputs)
+{
+    if (m_currentState->getId() != VcuStateId::SLEEP)
+        handleFaults(inputs);
 
     // Pressing brake and throttle
     if (!inputs.pilot.isBrakePressed &&

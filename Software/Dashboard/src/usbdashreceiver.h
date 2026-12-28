@@ -46,6 +46,7 @@ struct DashData
     Q_PROPERTY(bool isEStopPressed MEMBER isEStopPressed)
     Q_PROPERTY(bool isForwardDirection MEMBER isForwardDirection)
     Q_PROPERTY(bool isThrottleValid MEMBER isThrottleValid)
+    Q_PROPERTY(bool isKeyOn MEMBER isKeyOn)
 
     // Outputs
     Q_PROPERTY(bool isMotorEnabled MEMBER isMotorEnabled)
@@ -93,6 +94,7 @@ public:
     bool isEStopPressed = false;
     bool isForwardDirection = false;
     bool isThrottleValid = false;
+    bool isKeyOn = false;
 
     bool isMotorEnabled = false;
     bool isPrechargeOn = false;
@@ -199,7 +201,8 @@ private:
         InStart,
         InEStop,
         InForward,
-        InThrottleValid
+        InThrottleValid,
+        InKeyOn
     };
     enum OutputBit
     {

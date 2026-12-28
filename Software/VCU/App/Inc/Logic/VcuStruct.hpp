@@ -23,6 +23,7 @@ enum class VcuStateId
     DRIVE,
     FAULT,
     SHUTDOWN,
+    SLEEP,
     SAME,
 };
 
@@ -89,6 +90,7 @@ struct VcuInputs
         bool isBtnBoardPressed = false;
         bool isEStopPressed = true;
         bool isForwardDirection = false;
+        bool isKeyOn = false;
         bool isStartPressed = false;
         bool isStartRisingEdge = false;
         float throttleRatio = 0.0f;

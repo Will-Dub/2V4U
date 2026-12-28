@@ -6,6 +6,7 @@
 #include "VcuStateInit.hpp"
 #include "VcuStatePrecharge.hpp"
 #include "VcuStateShutdown.hpp"
+#include "VcuStateSleep.hpp"
 #include "VcuStateStandby.hpp"
 #include "VcuStruct.hpp"
 
@@ -21,6 +22,7 @@ class VcuController
     VcuStateFault m_stateFault;
     VcuStateShutdown m_stateShutdown;
     VcuStateInit m_stateInit;
+    VcuStateSleep m_stateSleep;
     VcuState* m_currentState;
     bool m_isInReverse = false;
     bool m_isBrakeThrottleLatched = true;
@@ -29,6 +31,7 @@ class VcuController
     void transitionToState(VcuStateId nextStateId, const VcuInputs& inputs);
     void enterFault(const VcuInputs& inputs);
     void enterShutdown(const VcuInputs& inputs);
+    void handleFaults(const VcuInputs& inputs);
 
   public:
     VcuController(ILogger& logger, FaultManager& faultManager);
@@ -40,5 +43,6 @@ class VcuController
     bool getIsInReverse() const;
     bool getIsBrakeThrottleLatched() const;
     void raiseFault(Shared::FaultCode faultCode, uint32_t currentMs);
+    void clearFaults();
 };
 } // namespace App::Logic

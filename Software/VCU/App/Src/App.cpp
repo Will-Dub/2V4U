@@ -34,6 +34,7 @@ static App::Drivers::DebounceButton boardButton;
 static App::Drivers::DebounceButton eStopButton(true);
 static App::Drivers::DebounceButton forwardButton;
 static App::Drivers::DebounceButton startButton;
+static App::Drivers::DebounceButton keyButton;
 static App::Drivers::ImuDriver imuDriver(hspi2, SPI2_IMU_NCS_GPIO_Port, SPI2_IMU_NCS_Pin);
 volatile bool tick = false;
 volatile bool imuDataReady = false;
@@ -83,19 +84,21 @@ static void gatherInputs(App::Logic::VcuInputs& inputs, uint32_t currentTickMs)
     bool rawForward = (HAL_GPIO_ReadPin(SW_DIRECTION_GPIO_Port, SW_DIRECTION_Pin) ==
                        GPIO_PIN_RESET);
     bool rawStart = (HAL_GPIO_ReadPin(SW_START_GPIO_Port, SW_START_Pin) == GPIO_PIN_RESET);
+    bool rawKey = (HAL_GPIO_ReadPin(SW_KEY_GPIO_Port, SW_KEY_Pin) == GPIO_PIN_RESET);
 
     brakeButton.update(currentTickMs, rawBrake);
     boardButton.update(currentTickMs, rawBoard);
     eStopButton.update(currentTickMs, rawEStop);
     forwardButton.update(currentTickMs, rawForward);
     startButton.update(currentTickMs, rawStart);
+    keyButton.update(currentTickMs, rawKey);
 
     inputs.pilot.isBrakePressed = brakeButton.isPressed();
     inputs.pilot.isBtnBoardPressed = boardButton.isPressed();
     inputs.pilot.isEStopPressed = eStopButton.isPressed();
     inputs.pilot.isForwardDirection = forwardButton.isPressed();
     inputs.pilot.isStartPressed = startButton.isPressed();
-    inputs.pilot.isStartRisingEdge = startButton.isRisingEdge();
+    inputs.pilot.isStartRisingEdge = keyButton.isPressed();
 
     // Throttle
     throttleSensor.update();

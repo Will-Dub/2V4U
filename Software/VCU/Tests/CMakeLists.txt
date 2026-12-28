@@ -18,6 +18,7 @@ add_executable(vcu_tests
     Unit/test_VcuStateFault.cpp
     Unit/test_VcuStatePrecharge.cpp
     Unit/test_VcuStateShutdown.cpp
+    Unit/test_VcuStateSleep.cpp
     Unit/test_VcuStateStandby.cpp
     Integration/test_VcuController.cpp)
 

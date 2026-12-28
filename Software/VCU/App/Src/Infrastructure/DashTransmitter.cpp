@@ -61,6 +61,8 @@ void DashTransmitter::sendVcu(const App::Logic::VcuStatus& status,
         packet.inputStatusFlags |= (1 << 3);
     if (inputs.pilot.isThrottleValid)
         packet.inputStatusFlags |= (1 << 4);
+    if (inputs.pilot.isKeyOn)
+        packet.inputStatusFlags |= (1 << 5);
 
     // Output flags
     if (outputs.vesc.isMotorEnabled)

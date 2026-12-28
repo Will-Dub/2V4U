@@ -30,6 +30,7 @@ class FaultManager
     void raise(Shared::FaultCode faultCode, uint32_t currentMs);
 
     bool tryReset();
+    void clear();
 
   private:
     FaultState m_faultStates[Shared::FAULT_CODE_LENGTH] = {};
