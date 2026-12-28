@@ -122,11 +122,10 @@ void VcuController::run(const VcuInputs& inputs, VcuOutputs& outputs)
         handleFaults(inputs);
 
     // Pressing brake and throttle
-    if (!inputs.pilot.isBrakePressed &&
-        inputs.pilot.throttleRatio < Calibration::THROTTLE_RELEASE_THRESHOLD)
-        m_isBrakeThrottleLatched = false;
-    else if (inputs.pilot.isBrakePressed)
+    if (inputs.pilot.isBrakePressed || m_currentState->getId() != VcuStateId::DRIVE)
         m_isBrakeThrottleLatched = true;
+    else if (inputs.pilot.throttleRatio < Calibration::THROTTLE_RELEASE_THRESHOLD)
+        m_isBrakeThrottleLatched = false;
 
     // Reverse and forward change
     if (inputs.vesc.rpm == 0.0f) {

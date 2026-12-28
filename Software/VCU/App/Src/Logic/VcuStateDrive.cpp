@@ -6,6 +6,9 @@ using namespace App::Logic;
 
 void VcuStateDrive::onEnter(const VcuInputs& inputs)
 {
+    m_lastTickMs = inputs.tickMs;
+    m_forwardMap.reset();
+    m_reverseMap.reset();
     m_logger.debugf("OnEnter: Drive");
 }
 
