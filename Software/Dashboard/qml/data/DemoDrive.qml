@@ -79,6 +79,7 @@ QtObject {
             accelZ: 1,
             throttlePercent: Math.round(throttle * 100),
             targetAmp: throttle * 100,
+            isKeyOn: true,
             isBrakePressed: brake,
             isStartPressed: false,
             isEStopPressed: false,

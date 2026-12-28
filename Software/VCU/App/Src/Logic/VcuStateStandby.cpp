@@ -13,6 +13,10 @@ void VcuStateStandby::onEnter(const VcuInputs& inputs)
 
 VcuStateId VcuStateStandby::update(const VcuInputs& inputs, VcuOutputs& outputs)
 {
+    // Check to go to sleep
+    if (!inputs.pilot.isKeyOn)
+        return VcuStateId::SLEEP;
+
     if (inputs.pilot.isStartPressed) {
         if (m_canStart)
             return VcuStateId::PRECHARGE;

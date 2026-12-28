@@ -2,12 +2,10 @@
 
 namespace App::Drivers {
 
-DebounceButton::DebounceButton(bool isNormallyClosed) : m_isNormallyClosed(isNormallyClosed) {}
+DebounceButton::DebounceButton() {}
 
 void DebounceButton::update(uint32_t currentMs, bool isPressed)
 {
-    if (m_isNormallyClosed)
-        isPressed = !isPressed;
     m_isRisingEdge = false;
 
     if (isPressed != m_lastRawState) {

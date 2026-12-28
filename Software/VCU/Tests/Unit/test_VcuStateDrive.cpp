@@ -17,6 +17,7 @@ class VcuStateDriveTest : public ::testing::Test
 
     void SetUp() override
     {
+        in.pilot.isKeyOn = true;
         in.vesc.inputVoltage = 50.0f;
         in.pilot.isStartPressed = true;
     }
@@ -46,4 +47,12 @@ TEST_F(VcuStateDriveTest, GivenStartReleasedWhileMoving_WhenUpdate_ThenGoesToShu
     in.pilot.isStartPressed = false;
     in.vesc.rpm = 500.0f;
     EXPECT_EQ(state.update(in, out), VcuStateId::SHUTDOWN);
+}
+
+TEST_F(VcuStateDriveTest, GivenKeyOff_WhenUpdate_ThenGoesToShutdownWithMotorOff)
+{
+    in.pilot.isKeyOn = false;
+    EXPECT_EQ(state.update(in, out), VcuStateId::SHUTDOWN);
+    EXPECT_FALSE(out.vesc.isMotorEnabled);
+    EXPECT_FLOAT_EQ(out.vesc.targetAmp, 0.0f);
 }

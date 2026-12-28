@@ -16,6 +16,7 @@ class VcuStateFaultTest : public ::testing::Test
 
     void SetUp() override
     {
+        in.pilot.isKeyOn = true;
         state.enter(in);
     }
 };
@@ -78,4 +79,11 @@ TEST_F(VcuStateFaultTest, GivenTwoBlinkPeriodsElapsed_WhenUpdate_ThenLedsOnAgain
     in.tickMs = 2 * Calibration::FAULT_BLINK_MS;
     state.update(in, out);
     EXPECT_TRUE(out.lights.boardLed);
+}
+
+TEST_F(VcuStateFaultTest, GivenKeyOff_WhenUpdate_ThenGoesToSleepWithContactorOpen)
+{
+    in.pilot.isKeyOn = false;
+    EXPECT_EQ(state.update(in, out), VcuStateId::SLEEP);
+    EXPECT_FALSE(out.power.contactor);
 }

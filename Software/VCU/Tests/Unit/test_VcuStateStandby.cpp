@@ -19,6 +19,7 @@ class VcuStateStandbyTest : public ::testing::Test
         inputs = VcuInputs{};
         outputs = VcuOutputs{};
         inputs.tickMs = 5000;
+        inputs.pilot.isKeyOn = true;
         state.enter(inputs);
     }
 
@@ -87,4 +88,10 @@ TEST_F(VcuStateStandbyTest, GivenFullThrottle_WhenUpdate_ThenNoTorqueAndRelaysOp
     EXPECT_FLOAT_EQ(outputs.vesc.targetAmp, 0.0f);
     EXPECT_FALSE(outputs.power.contactor);
     EXPECT_FALSE(outputs.power.prechargeRelay);
+}
+
+TEST_F(VcuStateStandbyTest, GivenKeyOff_WhenUpdate_ThenGoesToSleep)
+{
+    inputs.pilot.isKeyOn = false;
+    EXPECT_EQ(state.update(inputs, outputs), VcuStateId::SLEEP);
 }

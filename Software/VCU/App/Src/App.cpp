@@ -29,9 +29,9 @@ static App::Drivers::Buzzer buzzer(BUZZER_GPIO_Port, BUZZER_Pin);
 static App::Drivers::ThrottleHallSensor throttleSensor;
 static App::Drivers::BmsDriver bmsDriver(huart4);
 static App::Drivers::VescCanDriver vescDriver(hfdcan1);
-static App::Drivers::DebounceButton brakeButton(true);
+static App::Drivers::DebounceButton brakeButton;
 static App::Drivers::DebounceButton boardButton;
-static App::Drivers::DebounceButton eStopButton(true);
+static App::Drivers::DebounceButton eStopButton;
 static App::Drivers::DebounceButton forwardButton;
 static App::Drivers::DebounceButton startButton;
 static App::Drivers::DebounceButton keyButton;
@@ -77,14 +77,14 @@ static void gatherInputs(App::Logic::VcuInputs& inputs, uint32_t currentTickMs)
     inputs.tickMs = currentTickMs;
 
     // Buttons/Switch
-    bool rawBrake = (HAL_GPIO_ReadPin(SW_BRAKE_GPIO_Port, SW_BRAKE_Pin) == GPIO_PIN_RESET);
+    bool rawBrake = (HAL_GPIO_ReadPin(SW_BRAKE_GPIO_Port, SW_BRAKE_Pin) == GPIO_PIN_SET);
     bool rawBoard = (HAL_GPIO_ReadPin(BTN_BOARD_GPIO_Port, BTN_BOARD_Pin) == GPIO_PIN_SET);
     bool rawEStop = (HAL_GPIO_ReadPin(SW_PUSH_EMERGENCY_GPIO_Port, SW_PUSH_EMERGENCY_Pin) ==
-                     GPIO_PIN_RESET);
+                     GPIO_PIN_SET);
     bool rawForward = (HAL_GPIO_ReadPin(SW_DIRECTION_GPIO_Port, SW_DIRECTION_Pin) ==
                        GPIO_PIN_RESET);
     bool rawStart = (HAL_GPIO_ReadPin(SW_START_GPIO_Port, SW_START_Pin) == GPIO_PIN_RESET);
-    bool rawKey = (HAL_GPIO_ReadPin(SW_KEY_GPIO_Port, SW_KEY_Pin) == GPIO_PIN_RESET);
+    bool rawKey = (HAL_GPIO_ReadPin(SW_KEY_GPIO_Port, SW_KEY_Pin) == GPIO_PIN_SET);
 
     brakeButton.update(currentTickMs, rawBrake);
     boardButton.update(currentTickMs, rawBoard);
@@ -97,6 +97,7 @@ static void gatherInputs(App::Logic::VcuInputs& inputs, uint32_t currentTickMs)
     inputs.pilot.isBtnBoardPressed = boardButton.isPressed();
     inputs.pilot.isEStopPressed = eStopButton.isPressed();
     inputs.pilot.isForwardDirection = forwardButton.isPressed();
+    inputs.pilot.isKeyOn = keyButton.isPressed();
     inputs.pilot.isStartPressed = startButton.isPressed();
     inputs.pilot.isStartRisingEdge = keyButton.isPressed();
 

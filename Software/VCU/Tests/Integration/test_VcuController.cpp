@@ -17,6 +17,7 @@ class VcuControllerTest : public ::testing::Test
 
     void SetUp() override
     {
+        in.pilot.isKeyOn = true;
         in.pilot.isEStopPressed = false;
         in.pilot.isThrottleValid = true;
         in.pilot.isForwardDirection = true;
@@ -352,5 +353,86 @@ TEST_F(
     tick();
     EXPECT_FALSE(out.power.contactor);
     runFor(Calibration::SHUTDOWN_OPEN_TIME_MS);
+    EXPECT_EQ(state(), VcuStateId::STANDBY);
+}
+
+TEST_F(VcuControllerTest, GivenStandby_WhenKeyOff_ThenSleepsAndWakesUp)
+{
+    tick();
+    in.pilot.isKeyOn = false;
+    tick();
+    EXPECT_EQ(state(), VcuStateId::SLEEP);
+    in.pilot.isKeyOn = true;
+    tick();
+    EXPECT_EQ(state(), VcuStateId::STANDBY);
+}
+
+TEST_F(VcuControllerTest, GivenDriving_WhenKeyOff_ThenShutsDownThenSleeps)
+{
+    goToDrive();
+    in.vesc.motorCurrent = 20.0f;
+    in.pilot.isKeyOn = false;
+    tick();
+    EXPECT_EQ(state(), VcuStateId::SHUTDOWN);
+    tick();
+    EXPECT_FLOAT_EQ(out.vesc.targetAmp, 0.0f);
+    EXPECT_TRUE(out.power.contactor); // current still flowing
+    in.vesc.motorCurrent = 0.0f;
+    tick();
+    EXPECT_FALSE(out.power.contactor);
+    in.vesc.inputVoltage = 0.0f;
+    runFor(Calibration::SHUTDOWN_OPEN_TIME_MS + 50);
+    EXPECT_EQ(state(), VcuStateId::SLEEP);
+    EXPECT_FALSE(out.power.contactor);
+}
+
+TEST_F(VcuControllerTest, GivenPrecharge_WhenKeyOff_ThenContactorNeverCloses)
+{
+    armStart();
+    in.pilot.isStartPressed = true;
+    tick();
+    in.pilot.isKeyOn = false;
+    in.vesc.inputVoltage = 50.0f;
+    tick();
+    EXPECT_EQ(state(), VcuStateId::SHUTDOWN);
+    in.vesc.inputVoltage = 0.0f;
+    for (int i = 0; i < 600; i++) {
+        tick();
+        ASSERT_FALSE(out.power.contactor);
+        ASSERT_FALSE(out.power.prechargeRelay);
+    }
+    EXPECT_EQ(state(), VcuStateId::SLEEP);
+}
+
+TEST_F(VcuControllerTest, GivenSleepWithStartOn_WhenKeyOn_ThenStaysInStandby)
+{
+    tick();
+    in.pilot.isKeyOn = false;
+    in.pilot.isStartPressed = true;
+    runFor(500);
+    in.pilot.isKeyOn = true;
+    runFor(2000);
+    EXPECT_EQ(state(), VcuStateId::STANDBY);
+}
+
+TEST_F(VcuControllerTest, GivenEStopFault_WhenKeyCycled_ThenClearedOnlyIfReleased)
+{
+    tick();
+    in.pilot.isEStopPressed = true;
+    runFor(100);
+    ASSERT_EQ(state(), VcuStateId::FAULT);
+
+    in.pilot.isKeyOn = false;
+    runFor(100);
+    EXPECT_EQ(state(), VcuStateId::SLEEP);
+    in.pilot.isKeyOn = true;
+    runFor(100);
+    EXPECT_EQ(state(), VcuStateId::FAULT); // still pressed
+
+    in.pilot.isKeyOn = false;
+    runFor(100);
+    in.pilot.isEStopPressed = false;
+    in.pilot.isKeyOn = true;
+    runFor(100);
     EXPECT_EQ(state(), VcuStateId::STANDBY);
 }

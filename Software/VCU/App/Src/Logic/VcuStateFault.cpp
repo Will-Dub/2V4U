@@ -24,7 +24,7 @@ VcuStateId VcuStateFault::update(const VcuInputs& inputs, VcuOutputs& outputs)
     outputs.buzzer.beepMs = Calibration::FAULT_BEEP_MS;
     outputs.buzzer.pauseMs = Calibration::FAULT_BEEP_PAUSE_MS;
 
-    return VcuStateId::SAME;
+    return inputs.pilot.isKeyOn ? VcuStateId::SAME : VcuStateId::SLEEP;
 }
 
 VcuStateId VcuStateFault::getId()

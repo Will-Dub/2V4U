@@ -65,6 +65,7 @@ Item {
             accelZ: 0,
             throttlePercent: 0,
             targetAmp: 0,
+            isKeyOn: false,
             isBrakePressed: false,
             isStartPressed: false,
             isEStopPressed: false,

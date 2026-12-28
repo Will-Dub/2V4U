@@ -16,7 +16,7 @@ VcuStateId VcuStateDrive::update(const VcuInputs& inputs, VcuOutputs& outputs)
     outputs.lights.startLed = true;
 
     // Shutdown state logic
-    if (!inputs.pilot.isStartPressed) {
+    if (!inputs.pilot.isStartPressed || !inputs.pilot.isKeyOn) {
         return VcuStateId::SHUTDOWN;
     }
 

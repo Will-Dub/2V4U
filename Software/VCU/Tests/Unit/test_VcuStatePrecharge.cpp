@@ -23,6 +23,7 @@ class VcuStatePrechargeTest : public ::testing::Test
 
     void SetUp() override
     {
+        in.pilot.isKeyOn = true;
         in.bms.isOk = true;
         in.bms.packVoltageV = PACK_V;
         in.vesc.isOk = true;
@@ -92,4 +93,12 @@ TEST_F(VcuStatePrechargeTest, GivenReenteredPrecharge_WhenUpdate_ThenTimeoutRest
     state.enter(in);
     in.tickMs = 50000 + Calibration::PRECHARGE_TIMEOUT_MS - 1;
     EXPECT_EQ(state.update(in, out), VcuStateId::SAME);
+}
+
+TEST_F(VcuStatePrechargeTest, GivenKeyOff_WhenUpdate_ThenGoesToShutdownWithRelaysOff)
+{
+    in.pilot.isKeyOn = false;
+    EXPECT_EQ(state.update(in, out), VcuStateId::SHUTDOWN);
+    EXPECT_FALSE(out.power.prechargeRelay);
+    EXPECT_FALSE(out.power.contactor);
 }

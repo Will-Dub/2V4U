@@ -14,6 +14,9 @@ void VcuStatePrecharge::onEnter(const VcuInputs& inputs)
 
 VcuStateId VcuStatePrecharge::update(const VcuInputs& inputs, VcuOutputs& outputs)
 {
+    if (!inputs.pilot.isKeyOn)
+        return VcuStateId::SHUTDOWN;
+
     outputs.power.prechargeRelay = true;
     outputs.power.contactor = false;
 
