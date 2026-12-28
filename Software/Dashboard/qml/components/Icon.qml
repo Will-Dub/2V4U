@@ -10,8 +10,8 @@ Item {
     property color color: AppTheme.text
     property real size: 24
 
-    width: size
-    height: size
+    implicitWidth: size
+    implicitHeight: size
 
     Image {
         id: image

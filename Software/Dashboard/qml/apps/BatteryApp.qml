@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import Dashboard
 
 AppFrame {
@@ -46,310 +47,319 @@ AppFrame {
         return Qt.tint(AppTheme.accent, Qt.alpha(AppTheme.alert, t));
     }
 
-    // Left
-    Column {
-        x: 22
-        y: 14
-        width: 180
-        spacing: 8
+    // White line at a voltage, inside a CellBar
+    component Mark: Rectangle {
+        property real volts
+        y: root.known && volts > 0 ? (parent.height - height) * (1 - root.ratio(volts)) : 0
+        width: parent.width
+        height: 3
+        color: AppTheme.text
+    }
 
-        Row {
-            spacing: 4
+    // One cell: its voltage, and the lowest and highest seen since the start
+    component CellBar: Rectangle {
+        id: bar
+        property int cell
+        readonly property real v: root.known ? root.cells[cell] : NaN
+        readonly property real low: Number(Kart.d.cellLowestVoltages[cell])
+        readonly property real high: Number(Kart.d.cellHighestVoltages[cell])
+        readonly property bool hasRecord: root.known && low > 0 && low < 10 && high > 0 && high < 10
 
-            Txt {
-                id: socText
-                text: root.known ? Kart.soc : "--"
-                font.family: AppTheme.fontBlack
-                font.pixelSize: 88
-            }
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        color: AppTheme.panel
 
-            Txt {
-                text: "%"
-                color: AppTheme.dim
-                font.pixelSize: 28
-                anchors.baseline: socText.baseline
-            }
-        }
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: root.known ? parent.height * root.ratio(bar.v) : 0
+            color: root.known ? root.cellColor(bar.v) : AppTheme.panelHi
 
-        SegBar {
-            height: 18
-            count: 12
-            segmentWidth: 16
-            value: Kart.soc / 100
-            color: AppTheme.charge(Kart.soc)
-        }
-
-        Item {
-            width: 1
-            height: 6
-        }
-
-        Stat {
-            live: true
-            label: "Voltage"
-            value: Kart.d.bmsVoltage.toFixed(1)
-            unit: "V"
-            size: 34
-        }
-
-        Stat {
-            live: true
-            label: "Current"
-            value: Kart.d.bmsCurrent.toFixed(1)
-            unit: "A"
-            size: 34
-        }
-
-        Row {
-            spacing: 14
-
-            Repeater {
-                model: ["Charge", "Discharge"]
-
-                Txt {
-                    required property int index
-                    required property string modelData
-                    visible: Kart.online
-                    readonly property bool on: (Kart.d.bmsFetStatus >> index) & 1
-                    text: modelData + (on ? " on" : " off")
-                    color: on ? AppTheme.dim : AppTheme.alert
-                    font.pixelSize: 15
+            Behavior on height {
+                NumberAnimation {
+                    duration: 200
                 }
+            }
+        }
+
+        Mark {
+            visible: bar.hasRecord
+            volts: bar.low
+        }
+
+        Mark {
+            visible: bar.hasRecord
+            volts: bar.high
+        }
+    }
+
+    // One temperature probe, with a mark at the limit
+    component Probe: ColumnLayout {
+        id: probe
+        property string name
+        property real temp
+        readonly property real maxTemp: 70
+        readonly property real limit: 55
+        spacing: 3
+
+        RowLayout {
+            Txt {
+                Layout.fillWidth: true
+                text: probe.name
+                color: AppTheme.dim
+            }
+
+            Txt {
+                text: isNaN(probe.temp) ? "--" : probe.temp.toFixed(1) + "°"
+                color: AppTheme.level(probe.temp, 45, probe.limit)
+                font.pixelSize: 18
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 6
+            color: AppTheme.panelHi
+
+            Rectangle {
+                width: isNaN(probe.temp) ? 0 : parent.width * Math.max(0, Math.min(1, probe.temp / probe.maxTemp))
+                height: parent.height
+                color: probe.temp >= probe.limit ? AppTheme.alert : probe.temp >= 45 ? AppTheme.warn : AppTheme.accent
+            }
+
+            Rectangle {
+                x: parent.width * probe.limit / probe.maxTemp
+                width: 2
+                height: parent.height
+                color: AppTheme.text
             }
         }
     }
 
-    // Cells
-    Item {
-        x: 224
-        y: 14
-        width: 360
-        height: 396
+    RowLayout {
+        anchors.fill: parent
+        spacing: 26
 
-        Txt {
-            text: "Cells"
-            font.pixelSize: 18
-        }
+        // Left: charge
+        ColumnLayout {
+            Layout.alignment: Qt.AlignTop
+            spacing: 18
 
-        Txt {
-            anchors.right: parent.right
-            text: root.known ? "± " + (root.spanV * 1000).toFixed(0) + " mV around " + root.cellAvg.toFixed(3) + " V" : ""
-            color: AppTheme.dim
-            font.family: AppTheme.fontMedium
-            font.pixelSize: 15
-        }
+            RowLayout {
+                spacing: 4
 
-        Item {
-            id: chart
-            y: 32
-            width: parent.width
-            height: 262
+                BigTxt {
+                    Layout.alignment: Qt.AlignBaseline
+                    text: root.known ? Kart.soc : "--"
+                    font.pixelSize: 88
+                }
 
-            Repeater {
-                model: 16
+                Txt {
+                    Layout.alignment: Qt.AlignBaseline
+                    text: "%"
+                    color: AppTheme.dim
+                    font.pixelSize: 28
+                }
+            }
 
-                Item {
-                    id: bar
-                    required property int index
-                    readonly property real v: root.known ? root.cells[index] : NaN
-                    readonly property real low: Number(Kart.d.cellLowestVoltages[index])
-                    readonly property real high: Number(Kart.d.cellHighestVoltages[index])
-                    readonly property bool hasRecord: root.known && low > 0 && low < 10 && high > 0 && high < 10
-                    x: index * 22.5
-                    width: 18
-                    height: parent.height
+            SegBar {
+                Layout.preferredHeight: 18
+                count: 12
+                segmentWidth: 16
+                value: Kart.soc / 100
+                color: AppTheme.charge(Kart.soc)
+            }
 
-                    Rectangle {
-                        width: parent.width
-                        height: 238
-                        color: AppTheme.panel
-                    }
+            Stat {
+                live: true
+                label: "Voltage"
+                value: Kart.d.bmsVoltage.toFixed(1)
+                unit: "V"
+                size: 34
+            }
 
-                    Rectangle {
-                        width: parent.width
-                        height: root.known ? 238 * root.ratio(bar.v) : 0
-                        y: 238 - height
-                        color: root.known ? root.cellColor(bar.v) : AppTheme.panelHi
+            Stat {
+                live: true
+                label: "Current"
+                value: Kart.d.bmsCurrent.toFixed(1)
+                unit: "A"
+                size: 34
+            }
 
-                        Behavior on height {
-                            NumberAnimation {
-                                duration: 200
-                            }
-                        }
-                    }
+            RowLayout {
+                spacing: 14
 
-                    // Lowest and highest seen since the start
-                    Rectangle {
-                        visible: bar.hasRecord
-                        width: parent.width
-                        height: 3
-                        y: bar.hasRecord ? 238 * (1 - root.ratio(bar.high)) - 1 : 0
-                        color: AppTheme.text
-                    }
-
-                    Rectangle {
-                        visible: bar.hasRecord
-                        width: parent.width
-                        height: 3
-                        y: bar.hasRecord ? Math.min(235, 238 * (1 - root.ratio(bar.low)) - 1) : 0
-                        color: AppTheme.text
-                    }
+                Repeater {
+                    model: ["Charge", "Discharge"]
 
                     Txt {
-                        y: 240
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: bar.index + 1
-                        color: root.known && Math.abs(bar.v - root.cellAvg) > root.devFullV ? AppTheme.alert : AppTheme.dim
+                        required property int index
+                        required property string modelData
+                        readonly property bool on: (Kart.d.bmsFetStatus >> index) & 1
+                        visible: Kart.online
+                        text: modelData + (on ? " on" : " off")
+                        color: on ? AppTheme.dim : AppTheme.alert
+                        font.pixelSize: 15
+                    }
+                }
+            }
+        }
+
+        // Middle: cells
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 6
+
+            RowLayout {
+                Txt {
+                    Layout.fillWidth: true
+                    text: "Cells"
+                    font.pixelSize: 18
+                }
+
+                Txt {
+                    text: root.known ? "± " + (root.spanV * 1000).toFixed(0) + " mV around " + root.cellAvg.toFixed(3) + " V" : ""
+                    color: AppTheme.dim
+                    font.family: AppTheme.fontMedium
+                    font.pixelSize: 15
+                }
+            }
+
+            // Bars, with a line at the pack average
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+
+                RowLayout {
+                    anchors.fill: parent
+                    spacing: 4
+                    uniformCellSizes: true
+
+                    Repeater {
+                        model: 16
+
+                        CellBar {
+                            required property int index
+                            cell: index
+                        }
+                    }
+                }
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width
+                    height: 1
+                    color: AppTheme.text
+                    opacity: 0.5
+                }
+            }
+
+            // Cell numbers
+            RowLayout {
+                spacing: 4
+                uniformCellSizes: true
+
+                Repeater {
+                    model: 16
+
+                    Txt {
+                        required property int index
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        text: index + 1
+                        color: root.known && Math.abs(root.cells[index] - root.cellAvg) > root.devFullV ? AppTheme.alert : AppTheme.dim
                         font.pixelSize: 14
                     }
                 }
             }
 
-            Rectangle {
-                y: 118
-                width: 356
-                height: 1
-                color: AppTheme.text
-                opacity: 0.5
-            }
-        }
+            RowLayout {
+                spacing: 26
 
-        Row {
-            y: 318
-            spacing: 26
-
-            Stat {
-                label: "Lowest"
-                value: root.known ? root.cellMin.toFixed(3) : "--"
-                unit: "V"
-                size: 30
-            }
-
-            Stat {
-                label: "Highest"
-                value: root.known ? root.cellMax.toFixed(3) : "--"
-                unit: "V"
-                size: 30
-            }
-
-            Stat {
-                readonly property real delta: (root.cellMax - root.cellMin) * 1000
-                label: "Difference"
-                value: root.known ? delta.toFixed(0) : "--"
-                unit: "mV"
-                size: 30
-                color: AppTheme.level(delta, 50, 100)
-            }
-        }
-    }
-
-    // Right
-    Column {
-        x: 612
-        y: 14
-        width: 168
-        spacing: 12
-
-        Txt {
-            text: "Temperature"
-            font.pixelSize: 18
-        }
-
-        Repeater {
-            model: Kart.d.packTemperatures
-
-            Column {
-                required property int index
-                required property var modelData
-                readonly property real t: Number(modelData)
-                spacing: 3
-
-                Row {
-                    Txt {
-                        width: 104
-                        text: "Probe " + (parent.parent.index + 1)
-                        color: AppTheme.dim
-                        font.pixelSize: 16
-                    }
-
-                    Txt {
-                        width: 64
-                        horizontalAlignment: Text.AlignRight
-                        text: isNaN(parent.parent.t) ? "--" : parent.parent.t.toFixed(1) + "°"
-                        color: AppTheme.level(parent.parent.t, 45, 55)
-                        font.pixelSize: 18
-                    }
+                Stat {
+                    label: "Lowest"
+                    value: root.known ? root.cellMin.toFixed(3) : "--"
+                    unit: "V"
+                    size: 30
                 }
 
-                Rectangle {
-                    width: 168
-                    height: 6
-                    color: AppTheme.panelHi
+                Stat {
+                    label: "Highest"
+                    value: root.known ? root.cellMax.toFixed(3) : "--"
+                    unit: "V"
+                    size: 30
+                }
 
-                    Rectangle {
-                        height: 6
-                        width: isNaN(parent.parent.t) ? 0 : 168 * Math.max(0, Math.min(1, parent.parent.t / 70))
-                        color: parent.parent.t >= 55 ? AppTheme.alert : parent.parent.t >= 45 ? AppTheme.warn : AppTheme.accent
-                    }
-
-                    Rectangle {
-                        x: 168 * 55 / 70
-                        width: 2
-                        height: 6
-                        color: AppTheme.text
-                    }
+                Stat {
+                    readonly property real delta: (root.cellMax - root.cellMin) * 1000
+                    label: "Difference"
+                    value: root.known ? delta.toFixed(0) : "--"
+                    unit: "mV"
+                    size: 30
+                    color: AppTheme.level(delta, 50, 100)
                 }
             }
         }
 
-        Item {
-            width: 1
-            height: 2
-        }
+        // Right: temperatures and protections
+        ColumnLayout {
+            Layout.preferredWidth: 168
+            Layout.maximumWidth: 168
+            Layout.fillHeight: true
+            spacing: 12
 
-        Txt {
-            text: "Protections"
-            font.pixelSize: 18
-        }
+            Txt {
+                text: "Temperature"
+                font.pixelSize: 18
+            }
 
-        Txt {
-            visible: root.protections.length === 0
-            text: "None since the start"
-            color: AppTheme.dim
-            font.family: AppTheme.fontMedium
-            font.pixelSize: 16
-        }
+            Repeater {
+                model: Kart.d.packTemperatures
 
-        Flickable {
-            width: 168
-            height: 160
-            contentHeight: protectionList.height
-            clip: true
+                Probe {
+                    required property int index
+                    required property var modelData
+                    name: "Probe " + (index + 1)
+                    temp: Number(modelData)
+                }
+            }
 
-            Column {
-                id: protectionList
+            Txt {
+                Layout.topMargin: 8
+                text: "Protections"
+                font.pixelSize: 18
+            }
+
+            // Takes all the space left
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
                 spacing: 4
+                model: root.protections
 
-                Repeater {
-                    model: root.protections
+                Txt {
+                    visible: root.protections.length === 0
+                    text: "None since the start"
+                    color: AppTheme.dim
+                    font.family: AppTheme.fontMedium
+                }
 
-                    Row {
-                        required property var modelData
+                delegate: RowLayout {
+                    id: protection
+                    required property var modelData
+                    width: ListView.view.width
 
-                        Txt {
-                            width: 136
-                            text: parent.modelData.name
-                            elide: Text.ElideRight
-                            color: parent.modelData.active ? AppTheme.alert : AppTheme.dim
-                            font.pixelSize: 16
-                        }
+                    Txt {
+                        Layout.fillWidth: true
+                        text: protection.modelData.name
+                        elide: Text.ElideRight
+                        color: protection.modelData.active ? AppTheme.alert : AppTheme.dim
+                    }
 
-                        Txt {
-                            width: 32
-                            horizontalAlignment: Text.AlignRight
-                            text: parent.modelData.count
-                            font.pixelSize: 16
-                        }
+                    Txt {
+                        text: protection.modelData.count
                     }
                 }
             }

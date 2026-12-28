@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import Dashboard
 
 // Charge, temperatures and the apps button
@@ -9,10 +10,9 @@ Rectangle {
 
     signal openApps
 
-    height: 48
     color: AppTheme.panel
 
-    component Temperature: Row {
+    component Temperature: RowLayout {
         id: temperature
 
         property string icon
@@ -23,13 +23,12 @@ Rectangle {
         spacing: 7
 
         Icon {
-            anchors.verticalCenter: parent.verticalCenter
             name: temperature.icon
             color: AppTheme.dim
         }
 
         Txt {
-            width: 58
+            Layout.preferredWidth: 58       // same width for 9° and 100°
             text: isNaN(temperature.value) ? "--" : temperature.value.toFixed(0) + "°"
             color: AppTheme.level(temperature.value, temperature.warnAt, temperature.alertAt)
             font.pixelSize: 24
@@ -43,26 +42,24 @@ Rectangle {
         onPressed: event => startY = event.y
         onPositionChanged: event => {
             if (startY - event.y > 30)
-                root.openApps()
+                root.openApps();
         }
     }
 
-    // Charge
-    Row {
-        x: 18
-        anchors.verticalCenter: parent.verticalCenter
+    RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 18
         spacing: 10
 
+        // Charge
         Icon {
-            anchors.verticalCenter: parent.verticalCenter
             name: "battery"
             size: 28
             color: AppTheme.dim
         }
 
         SegBar {
-            anchors.verticalCenter: parent.verticalCenter
-            height: 20
+            Layout.preferredHeight: 20
             count: 12
             segmentWidth: 14
             value: root.hasCharge ? Kart.soc / 100 : 0
@@ -70,65 +67,60 @@ Rectangle {
         }
 
         Txt {
-            anchors.verticalCenter: parent.verticalCenter
+            Layout.fillWidth: true
             text: root.hasCharge ? Kart.soc + "%" : "--"
             font.pixelSize: 24
         }
-    }
 
-    // Temperatures
-    Row {
-        x: 372
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 26
+        // Temperatures
+        RowLayout {
+            spacing: 26
 
-        Temperature {
-            icon: "motor"
-            value: Kart.d.motorTemp
-            warnAt: 85
-            alertAt: 100
+            Temperature {
+                icon: "motor"
+                value: Kart.d.motorTemp
+                warnAt: 85
+                alertAt: 100
+            }
+
+            Temperature {
+                icon: "chip"
+                value: Kart.d.mosfetTemp
+                warnAt: 75
+                alertAt: 85
+            }
+
+            Temperature {
+                icon: "battery"
+                value: Kart.packTemp
+                warnAt: 45
+                alertAt: 55
+            }
         }
 
-        Temperature {
-            icon: "chip"
-            value: Kart.d.mosfetTemp
-            warnAt: 75
-            alertAt: 85
-        }
+        // Apps button
+        Item {
+            Layout.preferredWidth: 104
+            Layout.fillHeight: true
+            clip: true
 
-        Temperature {
-            icon: "battery"
-            value: Kart.packTemp
-            warnAt: 45
-            alertAt: 55
-        }
-    }
+            Slant {
+                anchors.fill: parent
+                anchors.rightMargin: -20    // hides the slanted side
+                color: appsArea.pressed ? AppTheme.accent : AppTheme.panelHi
+            }
 
-    // Apps button
-    Item {
-        anchors.right: parent.right
-        width: 104
-        height: parent.height
-        clip: true
+            Icon {
+                anchors.centerIn: parent
+                name: "apps"
+                size: 28
+            }
 
-        Slant {
-            x: 6
-            width: 116
-            height: parent.height
-            color: appsArea.pressed ? AppTheme.accent : AppTheme.panelHi
-        }
-
-        Icon {
-            anchors.centerIn: parent
-            anchors.horizontalCenterOffset: 6
-            name: "apps"
-            size: 28
-        }
-
-        MouseArea {
-            id: appsArea
-            anchors.fill: parent
-            onClicked: root.openApps()
+            MouseArea {
+                id: appsArea
+                anchors.fill: parent
+                onClicked: root.openApps()
+            }
         }
     }
 }

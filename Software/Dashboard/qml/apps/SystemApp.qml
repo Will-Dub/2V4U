@@ -8,10 +8,9 @@ AppFrame {
 
     RowLayout {
         anchors.fill: parent
-        anchors.margins: 16
         spacing: 28
 
-        // Values
+        // Left: values
         ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -107,7 +106,7 @@ AppFrame {
             }
         }
 
-        // Signals, CAN, faults
+        // Right: signals, CAN, faults
         ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true

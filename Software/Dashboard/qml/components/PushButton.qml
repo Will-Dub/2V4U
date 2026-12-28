@@ -7,8 +7,8 @@ Slant {
     property bool selected: false
     signal clicked
 
-    width: 120
-    height: 44
+    implicitWidth: 120
+    implicitHeight: 44
     lean: 10
     color: area.pressed ? AppTheme.accent : selected ? AppTheme.accent : AppTheme.panelHi
 

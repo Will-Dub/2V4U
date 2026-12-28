@@ -16,8 +16,8 @@ ArcGauge {
     thickness: 14
     value: {
         if (sweep >= 0)
-            return sweep * Kart.maxSpeed
-        return Kart.online ? Kart.speed : 0
+            return sweep * Kart.maxSpeed;
+        return Kart.online ? Kart.speed : 0;
     }
 
     component Direction: Slant {
@@ -40,26 +40,31 @@ ArcGauge {
         }
     }
 
-    Txt {
+    Column {
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: -8
-        text: Kart.online ? Math.round(Kart.speed) : "--"
-        font.family: AppTheme.fontBlack
-        font.pixelSize: 150
-        font.letterSpacing: -7
-    }
+        spacing: -8
 
-    Txt {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 248
-        text: "km/h"
-        color: AppTheme.dim
-        font.pixelSize: 22
+        BigTxt {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Kart.online ? Math.round(Kart.speed) : "--"
+            font.pixelSize: 150
+            font.letterSpacing: -7
+        }
+
+        Txt {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "km/h"
+            color: AppTheme.dim
+            font.pixelSize: 22
+        }
     }
 
     Row {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 306
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: parent.bottom
+            bottomMargin: 22
+        }
         spacing: 4
 
         Direction {

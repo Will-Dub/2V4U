@@ -1,8 +1,9 @@
 import QtQuick
+import QtQuick.Layouts
 import Dashboard
 
 // Slides down when a new fault or warning shows up. Tap to hide it.
-Item {
+Rectangle {
     id: root
     property bool open: false
     readonly property string key: Kart.faults.map(f => f.name).join()
@@ -32,56 +33,54 @@ Item {
         shownTone = tone;
     }
 
-    width: 800
-    height: 128
-    y: open ? 0 : -height
-    visible: y > -height
+    // Slide: 0 = hidden above the screen, 1 = fully shown
+    property real slide: open ? 1 : 0
+    y: height * (slide - 1)
+    visible: slide > 0
 
-    Behavior on y {
+    Behavior on slide {
         NumberAnimation {
             duration: 200
             easing.type: Easing.OutCubic
         }
     }
 
-    Rectangle {
+    height: content.implicitHeight + 32
+    color: shownTone
+
+    RowLayout {
+        id: content
         anchors.fill: parent
-        color: root.shownTone
+        anchors.margins: 16
+        anchors.leftMargin: 30
+        spacing: 28
 
         Icon {
-            x: 30
-            anchors.verticalCenter: parent.verticalCenter
             name: "warning"
             size: 68
             color: AppTheme.bg
         }
 
-        Txt {
-            x: 126
-            y: 14
-            text: root.shownName
-            color: AppTheme.bg
-            font.family: AppTheme.fontBlack
-            font.pixelSize: 40
-        }
+        ColumnLayout {
+            spacing: 4
 
-        Txt {
-            x: 126
-            y: 64
-            width: 590
-            wrapMode: Text.WordWrap
-            text: root.shownHelp
-            color: AppTheme.bg
-            font.pixelSize: 21
+            BigTxt {
+                text: root.shownName
+                color: AppTheme.bg
+                font.pixelSize: 40
+            }
+
+            Txt {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: root.shownHelp
+                color: AppTheme.bg
+                font.pixelSize: 21
+            }
         }
 
         Icon {
-            anchors {
-                right: parent.right
-                rightMargin: 20
-                top: parent.top
-                topMargin: 18
-            }
+            Layout.alignment: Qt.AlignTop
             name: "close"
             size: 26
             color: AppTheme.bg

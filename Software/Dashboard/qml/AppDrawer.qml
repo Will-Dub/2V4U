@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import Dashboard
 
 // Half-height sheet that slides up with the apps
@@ -6,8 +7,17 @@ Item {
     id: root
     property bool open: false
     signal launch(string app)
-    anchors.fill: parent
-    visible: sheet.y < 480
+    visible: slide > 0
+
+    // Slide: 0 = hidden under the screen, 1 = fully shown
+    property real slide: open ? 1 : 0
+
+    Behavior on slide {
+        NumberAnimation {
+            duration: 220
+            easing.type: Easing.OutCubic
+        }
+    }
 
     readonly property var apps: [
         {
@@ -40,7 +50,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: "black"
-        opacity: 0.6 * (1 - (sheet.y - sheet.openY) / (480 - sheet.openY))
+        opacity: 0.6 * root.slide
 
         MouseArea {
             anchors.fill: parent
@@ -50,18 +60,10 @@ Item {
 
     Rectangle {
         id: sheet
-        readonly property real openY: 196
-        width: 800
+        width: parent.width
         height: 284
-        y: root.open ? openY : 480
+        y: root.height - height * root.slide
         color: AppTheme.panel
-
-        Behavior on y {
-            NumberAnimation {
-                duration: 220
-                easing.type: Easing.OutCubic
-            }
-        }
 
         Rectangle {
             width: parent.width
@@ -80,40 +82,43 @@ Item {
             }
         }
 
-        Grid {
-            anchors.centerIn: parent
+        GridLayout {
+            anchors.fill: parent
+            anchors.margins: 18
             columns: 3
-            spacing: 12
+            columnSpacing: 12
+            rowSpacing: 12
+            uniformCellWidths: true
+            uniformCellHeights: true
 
             Repeater {
                 model: root.apps
 
-                Item {
+                Slant {
                     id: tile
                     required property var modelData
-                    width: 246
-                    height: 118
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    lean: 22
+                    color: tileArea.pressed ? AppTheme.accent : AppTheme.panelHi
 
-                    Slant {
+                    RowLayout {
                         anchors.fill: parent
-                        lean: 22
-                        color: tileArea.pressed ? AppTheme.accent : AppTheme.panelHi
-                    }
+                        anchors.leftMargin: 40
+                        spacing: 18
 
-                    Icon {
-                        x: 40
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: tile.modelData.icon || tile.modelData.id
-                        size: 46
-                        color: tileArea.pressed ? AppTheme.bg : AppTheme.accent
-                    }
+                        Icon {
+                            name: tile.modelData.icon || tile.modelData.id
+                            size: 46
+                            color: tileArea.pressed ? AppTheme.bg : AppTheme.accent
+                        }
 
-                    Txt {
-                        x: 104
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: tile.modelData.name
-                        color: tileArea.pressed ? AppTheme.bg : AppTheme.text
-                        font.pixelSize: 26
+                        Txt {
+                            Layout.fillWidth: true
+                            text: tile.modelData.name
+                            color: tileArea.pressed ? AppTheme.bg : AppTheme.text
+                            font.pixelSize: 26
+                        }
                     }
 
                     MouseArea {

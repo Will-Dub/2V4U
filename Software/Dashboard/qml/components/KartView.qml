@@ -2,6 +2,7 @@ import QtQuick
 import Dashboard
 
 // The kart seen from above. The battery fills up and the motor lights up.
+// The positions here are the ones of the drawing, kart.svg.
 Image {
     id: root
 
@@ -13,10 +14,10 @@ Image {
         return Qt.tint(AppTheme.panelHi, Qt.alpha(AppTheme.accent, 0.15 + 0.85 * load));
     }
 
+    source: "qrc:/assets/kart.svg"
+    sourceSize: Qt.size(380, 580)       // drawn at 2x to stay sharp
     width: 190
     height: 290
-    source: "qrc:/assets/kart.svg"
-    sourceSize: Qt.size(width * 2, height * 2)
 
     // Battery
     Rectangle {

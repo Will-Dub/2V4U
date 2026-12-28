@@ -1,58 +1,48 @@
 import QtQuick
+import QtQuick.Layouts
 import Dashboard
 
-Item {
+ColumnLayout {
+    spacing: 12
+
     Txt {
-        x: 0
-        y: 14
         text: "Range left"
         color: AppTheme.dim
-        font.pixelSize: 16
     }
 
-    Row {
-        x: 0
-        y: 12
+    RowLayout {
         spacing: 8
 
-        Txt {
-            id: range
+        BigTxt {
+            Layout.alignment: Qt.AlignBaseline
             text: isNaN(Kart.rangeKm) ? "--" : Kart.rangeKm.toFixed(0)
-            font.family: AppTheme.fontBlack
             font.pixelSize: 92
         }
 
         Txt {
+            Layout.alignment: Qt.AlignBaseline
             text: "km"
             color: AppTheme.dim
             font.pixelSize: 26
-            anchors.baseline: range.baseline
         }
     }
 
     Txt {
-        x: 0
-        y: 130
         text: isNaN(Kart.rangeKm) ? "Drive 200 m to get an estimate" : "At " + Kart.whPerKm.toFixed(0) + " Wh/km, like this trip"
         color: AppTheme.dim
         font.family: AppTheme.fontMedium
-        font.pixelSize: 16
     }
 
     Rectangle {
-        x: 0
-        y: 172
-        width: 376
-        height: 2
+        Layout.fillWidth: true
+        Layout.preferredHeight: 2
         color: AppTheme.line
     }
 
-    Grid {
-        x: 0
-        y: 186
+    GridLayout {
         columns: 3
-        columnSpacing: 0
         rowSpacing: 12
+        uniformCellWidths: true
 
         Repeater {
             model: [
@@ -88,18 +78,19 @@ Item {
                 }
             ]
 
-            Item {
+            Stat {
                 required property var modelData
-                width: 128
-                height: 62
-
-                Stat {
-                    label: parent.modelData.label
-                    value: parent.modelData.value
-                    unit: parent.modelData.unit
-                    size: 32
-                }
+                Layout.fillWidth: true
+                label: modelData.label
+                value: modelData.value
+                unit: modelData.unit
+                size: 32
             }
         }
+    }
+
+    // Keeps everything at the top
+    Item {
+        Layout.fillHeight: true
     }
 }

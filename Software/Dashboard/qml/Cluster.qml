@@ -1,9 +1,10 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import Dashboard
 
 // Driving screen: the speed never moves, the right side swipes
-Item {
+ColumnLayout {
     id: root
 
     property alias card: cards.currentIndex
@@ -11,73 +12,88 @@ Item {
     property alias sweep: speedDial.sweep
 
     signal openApps
+    signal openFaults
 
-    SpeedDial {
-        id: speedDial
-        x: 14
-        y: 50
-        width: 376
+    spacing: 0
+
+    StatusBar {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 44
+        onOpenFaults: root.openFaults()
     }
 
-    SwipeView {
-        id: cards
-        x: 412
-        y: 50
-        width: 388
-        height: 346
-        clip: true
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.margins: 6
+        Layout.leftMargin: 14
+        Layout.rightMargin: 20
+        spacing: 22
 
-        PowerCard {}
+        SpeedDial {
+            id: speedDial
+            Layout.fillHeight: true
+            Layout.preferredWidth: height
+        }
 
-        KartCard {}
+        ColumnLayout {
+            spacing: 6
 
-        TripCard {}
-    }
+            SwipeView {
+                id: cards
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
 
-    Row {
-        x: 412
-        y: 402
-        spacing: 4
+                PowerCard {}
 
-        Repeater {
-            model: ["Power", "Kart", "Trip"]
+                KartCard {}
 
-            Item {
-                id: tab
-                required property int index
-                required property string modelData
-                readonly property bool active: cards.currentIndex === index
-                width: 119
-                height: 24
+                TripCard {}
+            }
 
-                Txt {
-                    text: tab.modelData
-                    color: tab.active ? AppTheme.text : AppTheme.faint
-                    font.pixelSize: 15
-                }
+            // Tabs
+            RowLayout {
+                spacing: 4
+                uniformCellSizes: true
 
-                Rectangle {
-                    y: 21
-                    width: parent.width
-                    height: 3
-                    color: tab.active ? AppTheme.accent : AppTheme.panelHi
-                }
+                Repeater {
+                    model: ["Power", "Kart", "Trip"]
 
-                MouseArea {
-                    anchors {
-                        fill: parent
-                        topMargin: -8
-                        bottomMargin: -4
+                    ColumnLayout {
+                        id: tab
+                        required property int index
+                        required property string modelData
+                        readonly property bool active: cards.currentIndex === index
+                        spacing: 0
+
+                        TapHandler {
+                            margin: 8
+                            onTapped: cards.currentIndex = tab.index
+                        }
+
+                        Txt {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 21
+                            text: tab.modelData
+                            color: tab.active ? AppTheme.text : AppTheme.faint
+                            font.pixelSize: 15
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 3
+                            color: tab.active ? AppTheme.accent : AppTheme.panelHi
+                        }
                     }
-                    onClicked: cards.currentIndex = tab.index
                 }
             }
         }
     }
 
     BottomBar {
-        y: 432
-        width: parent.width
+        Layout.fillWidth: true
+        Layout.preferredHeight: 48
         onOpenApps: root.openApps()
     }
 }

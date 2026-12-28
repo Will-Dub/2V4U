@@ -49,6 +49,17 @@ Window {
         clip: true
 
         property string app: ""
+
+        // Slide: 0 = app hidden under the screen, 1 = fully shown
+        property real appSlide: app !== "" ? 1 : 0
+
+        Behavior on appSlide {
+            NumberAnimation {
+                duration: 240
+                easing.type: Easing.OutCubic
+            }
+        }
+
         readonly property var appFiles: ({
                 battery: "apps/BatteryApp.qml",
                 sprint: "apps/SprintApp.qml",
@@ -71,36 +82,26 @@ Window {
         Cluster {
             id: cluster
             anchors.fill: parent
-            visible: appLoader.y > 0
+            visible: stage.appSlide < 1
             onOpenApps: drawer.open = true
-        }
-
-        StatusBar {
-            visible: cluster.visible
             onOpenFaults: stage.openApp("system")
         }
 
         AppDrawer {
             id: drawer
+            anchors.fill: parent
             onLaunch: name => stage.openApp(name)
         }
 
         // Apps slide up over the driving screen
         Loader {
             id: appLoader
-            width: 800
-            height: 480
-            y: stage.app !== "" ? 0 : 480
-            visible: y < 480
-            onYChanged: if (y === 480)
+            width: parent.width
+            height: parent.height
+            y: height * (1 - stage.appSlide)
+            visible: stage.appSlide > 0
+            onVisibleChanged: if (!visible)
                 source = ""
-
-            Behavior on y {
-                NumberAnimation {
-                    duration: 240
-                    easing.type: Easing.OutCubic
-                }
-            }
         }
 
         Connections {
@@ -111,7 +112,9 @@ Window {
             }
         }
 
-        FaultSheet {}
+        FaultSheet {
+            width: parent.width
+        }
 
         // Start animation
         Rectangle {

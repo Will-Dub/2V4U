@@ -45,6 +45,7 @@ qt_add_qml_module(appDashboard
         qml/cards/TripCard.qml
         qml/components/AppFrame.qml
         qml/components/ArcGauge.qml
+        qml/components/BigTxt.qml
         qml/components/Icon.qml
         qml/components/KartView.qml
         qml/components/PushButton.qml

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import Dashboard
 
 // Full-screen app: title bar with a back button, and the speed if the kart moves
@@ -8,81 +9,81 @@ Rectangle {
     default property alias content: body.data
     signal closed
 
-    width: 800
-    height: 480
     color: AppTheme.bg
 
-    Rectangle {
-        width: 800
-        height: 56
-        color: AppTheme.panel
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
 
-        Slant {
-            x: -20
-            width: 104
-            height: 56
-            color: backArea.pressed ? AppTheme.accent : AppTheme.panelHi
-        }
+        // Title bar
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 56
+            color: AppTheme.panel
 
-        Icon {
-            x: 24
-            y: 14
-            name: "back"
-            size: 28
-        }
+            RowLayout {
+                anchors.fill: parent
+                anchors.rightMargin: 20
+                spacing: 20
 
-        MouseArea {
-            id: backArea
-            width: 100
-            height: 56
-            onClicked: root.closed()
-        }
+                Item {
+                    Layout.preferredWidth: 84
+                    Layout.fillHeight: true
 
-        Txt {
-            x: 104
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.title
-            font.family: AppTheme.fontBlack
-            font.pixelSize: 28
-        }
+                    Slant {
+                        anchors.fill: parent
+                        anchors.leftMargin: -20     // hides the slanted side
+                        color: backArea.pressed ? AppTheme.accent : AppTheme.panelHi
+                    }
 
-        Row {
-            anchors {
-                right: parent.right
-                rightMargin: 20
-                verticalCenter: parent.verticalCenter
+                    Icon {
+                        anchors.centerIn: parent
+                        name: "back"
+                        size: 28
+                    }
+
+                    MouseArea {
+                        id: backArea
+                        anchors.fill: parent
+                        onClicked: root.closed()
+                    }
+                }
+
+                Txt {
+                    Layout.fillWidth: true
+                    text: root.title
+                    font.family: AppTheme.fontBlack
+                    font.pixelSize: 28
+                }
+
+                Txt {
+                    visible: Kart.faults.length > 0
+                    text: Kart.worst ? Kart.worst.name : ""
+                    color: Kart.hasFault ? AppTheme.alert : AppTheme.warn
+                    font.pixelSize: 18
+                }
+
+                Txt {
+                    text: Kart.moving ? Math.round(Kart.speed) + " km/h" : Kart.state
+                    color: Kart.moving ? AppTheme.text : AppTheme.dim
+                    font.pixelSize: 22
+                }
+
+                Txt {
+                    visible: Kart.demo
+                    text: "DEMO"
+                    color: AppTheme.warn
+                    font.pixelSize: 18
+                }
             }
-            spacing: 20
-
-            Txt {
-                visible: Kart.faults.length > 0
-                text: Kart.worst ? Kart.worst.name : ""
-                color: Kart.hasFault ? AppTheme.alert : AppTheme.warn
-                font.pixelSize: 18
-                anchors.verticalCenter: parent.verticalCenter
-            }
-
-            Txt {
-                text: Kart.moving ? Math.round(Kart.speed) + " km/h" : Kart.state
-                color: Kart.moving ? AppTheme.text : AppTheme.dim
-                font.pixelSize: 22
-                anchors.verticalCenter: parent.verticalCenter
-            }
-
-            Txt {
-                visible: Kart.demo
-                text: "DEMO"
-                color: AppTheme.warn
-                font.pixelSize: 18
-                anchors.verticalCenter: parent.verticalCenter
-            }
         }
-    }
 
-    Item {
-        id: body
-        y: 56
-        width: 800
-        height: 424
+        // Page
+        Item {
+            id: body
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.margins: 16
+        }
     }
 }

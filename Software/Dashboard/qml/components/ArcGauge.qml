@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import Dashboard
 
-// Dial with ticks, numbers and a filled sweep. Angles: 0 = right, clockwise.
+// Dial with ticks, numbers and a filled sweep. Must be square. Angles: 0 = right, clockwise.
 Item {
     id: root
     property real value: 0
@@ -16,8 +16,6 @@ Item {
     property color color: AppTheme.accent
     property int labelSize: 18
     property real thickness: 12
-
-    height: width
 
     readonly property real r: width / 2
     readonly property real shown: Math.max(from, Math.min(to, smooth))
@@ -105,7 +103,8 @@ Item {
 
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                x: parent.width - root.thickness - 5 - width
+                anchors.right: parent.right
+                anchors.rightMargin: root.thickness + 5
                 width: parent.isMajor ? 13 : 6
                 height: parent.isMajor ? 3 : 2
                 antialiasing: true
@@ -138,7 +137,8 @@ Item {
 
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            x: parent.width - width + 2
+            anchors.right: parent.right
+            anchors.rightMargin: -2
             width: root.thickness + 16
             height: 4
             antialiasing: true

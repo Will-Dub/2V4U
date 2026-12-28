@@ -1,52 +1,53 @@
 import QtQuick
+import QtQuick.Layouts
 import Dashboard
 
 AppFrame {
     id: root
     title: "Settings"
 
-    component Line: Item {
+    component Line: ColumnLayout {
         id: line
         property string name
         property string note
         default property alias control: holder.data
-        width: 756
-        height: 76
+        spacing: 0
 
-        Txt {
-            y: 12
-            text: line.name
-            font.pixelSize: 22
-        }
+        RowLayout {
+            Layout.preferredHeight: 74
 
-        Txt {
-            y: 40
-            text: line.note
-            color: AppTheme.dim
-            font.family: AppTheme.fontMedium
-            font.pixelSize: 16
-        }
+            ColumnLayout {
+                spacing: -2
 
-        Row {
-            id: holder
-            anchors {
-                right: parent.right
-                verticalCenter: parent.verticalCenter
+                Txt {
+                    text: line.name
+                    font.pixelSize: 22
+                }
+
+                Txt {
+                    Layout.fillWidth: true
+                    text: line.note
+                    color: AppTheme.dim
+                    font.family: AppTheme.fontMedium
+                }
             }
-            spacing: 2
+
+            Row {
+                id: holder
+                spacing: 2
+            }
         }
 
         Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: 1
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
             color: AppTheme.line
         }
     }
 
-    Column {
-        x: 22
-        y: 2
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
 
         Line {
             name: "Colour"
@@ -128,13 +129,14 @@ AppFrame {
                 onClicked: SprintTimer.clearRecords()
             }
         }
-    }
 
-    Txt {
-        x: 22
-        y: 380
-        text: "2V4U dash"
-        color: AppTheme.faint
-        font.pixelSize: 16
+        Item {
+            Layout.fillHeight: true
+        }
+
+        Txt {
+            text: "2V4U dash"
+            color: AppTheme.faint
+        }
     }
 }
