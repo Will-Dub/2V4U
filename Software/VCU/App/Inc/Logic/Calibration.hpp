@@ -29,7 +29,7 @@ constexpr float SHUTDOWN_CURRENT_A = 1.0f;
 
 // Fault
 constexpr uint32_t FAULT_BLINK_MS = 500;
-constexpr uint32_t FAULT_BEEP_MS = 1000;
+constexpr uint32_t FAULT_BEEP_MS = 80;
 constexpr uint32_t FAULT_BEEP_PAUSE_MS = 2000;
 
 // BMS
